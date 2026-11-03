@@ -6,14 +6,14 @@
    a doposílají po obnovení připojení.
 
    Strategie:
-     • obal aplikace (same-origin GET)      → cache-first, na pozadí obnovit
+     • obal aplikace (same-origin GET)      → network-first, offline z cache
      • knihovny z CDN (jsdelivr)            → stale-while-revalidate
      • volání API (Supabase, funkce)        → vždy síť (nikdy necachovat data)
 
    POZOR: service worker vyžaduje HTTPS nebo localhost. */
 'use strict';
 
-const VERSION = 'qr-ctecka-v1';
+const VERSION = 'qr-ctecka-v4';
 const SHELL = [
   './',
   'index.html',
@@ -98,22 +98,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* Obal aplikace: cache-first, aby se aplikace otevřela i bez sítě. */
+  /* Obal aplikace: nejdřív ze sítě (aby uživatel vždy dostal aktuální
+     verzi), offline se použije cache. */
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) {
-      fetch(request).then((response) => {
-        if (response && response.ok) cache.put(request, response.clone());
-      }).catch(() => null);
-      return cached;
-    }
-
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, { cache: 'reload' });
       if (response && response.ok) cache.put(request, response.clone());
       return response;
     } catch (error) {
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
       const fallback = await cache.match('index.html');
       return fallback || Response.error();
     }

@@ -154,6 +154,18 @@
     if (!('serviceWorker' in navigator)) return;
 
     try {
+      /* Po instalaci nové verze (skipWaiting + clients.claim) se stránka
+         sama jednou obnoví, aby uživatel vždy dostal aktuální soubory
+         a nemusel dělat tvrdý reload. Při úplně prvním načtení (kdy
+         service worker ještě neřídí stránku) obnovu přeskočíme. */
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+
       navigator.serviceWorker.register('sw.js').catch(function (error) {
         if (window.console) console.warn('Service worker se nezaregistroval: ' + error.message);
       });
@@ -749,6 +761,9 @@
         if (window.console) console.warn('Načtení exportů se nezdařilo: ' + error.message);
       });
     }
+
+    /* Dorovnání průvodce podle viditelných kroků (role, partner režim). */
+    refreshWizard();
   }
 
   function hideApp() {
@@ -756,6 +771,7 @@
     $('#appView').classList.add('hidden');
     $('#loginView').classList.remove('hidden');
     $('#loginPass').value = '';
+    document.body.classList.remove('wizard-on');
     if (window.QrSso) window.QrSso.showPending(null);
     var pendingBox = $('#ssoPendingBox');
     if (pendingBox) pendingBox.classList.add('hidden');
@@ -844,6 +860,118 @@
         if (window.console) console.warn('Načtení partnerů se nezdařilo: ' + error.message);
       });
     }
+
+    syncNavMore(name);
+    refreshWizard();
+  }
+
+  /* ------------------------- průvodce krok za krokem ------------------------ */
+  /* Pořadí hlavních kroků inventury – odpovídá tlačítkům .tab-step v index.html. */
+  var WIZARD_STEPS = [
+    { tab: 'seznam', label: 'Příprava seznamu a import' },
+    { tab: 'stitky', label: 'Tisk QR štítků' },
+    { tab: 'inventura', label: 'Skenování v terénu' },
+    { tab: 'prehled', label: 'Dokončení a přehled' }
+  ];
+
+  /* Viditelné kroky = ty, jejichž tlačítko není skryté (podle role a oprávnění). */
+  function visibleSteps() {
+    return WIZARD_STEPS.filter(function (step) {
+      var btn = document.querySelector('.tab[data-tab="' + step.tab + '"]');
+      return btn && !btn.classList.contains('hidden');
+    });
+  }
+
+  function stepIndex(tab) {
+    var steps = visibleSteps();
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i].tab === tab) return i;
+    }
+    return -1;
+  }
+
+  /* Dorovná spodní lištu průvodce (Zpět / Pokračovat + tečky) podle aktivní záložky. */
+  function refreshWizard() {
+    var bar = $('#wizardBar');
+    if (!bar) return;
+
+    var steps = visibleSteps();
+    var index = stepIndex(state.tab);
+
+    if (index === -1) {
+      bar.classList.add('hidden');
+      document.body.classList.remove('wizard-on');
+      return;
+    }
+
+    bar.classList.remove('hidden');
+    document.body.classList.add('wizard-on');
+
+    var progress = $('#wizProgress');
+    if (progress) {
+      progress.textContent = 'Krok ' + (index + 1) + ' z ' + steps.length + ' · ' + steps[index].label;
+    }
+
+    var dots = $('#wizDots');
+    if (dots) {
+      dots.innerHTML = steps.map(function (step, i) {
+        var cls = i === index ? 'on' : (i < index ? 'done' : '');
+        return '<i class="' + cls + '"></i>';
+      }).join('');
+    }
+
+    var back = $('#wizBack');
+    if (back) back.classList.toggle('hidden', index === 0);
+
+    var next = $('#wizNext');
+    if (next) {
+      next.classList.toggle('hidden', index === steps.length - 1);
+      next.textContent = 'Pokračovat →';
+    }
+
+    scrollActiveStepIntoView();
+  }
+
+  /* Na telefonu je horní lišta kroků posuvná – aktivní krok vždy dorovnáme. */
+  function scrollActiveStepIntoView() {
+    var tabs = document.querySelector('.tabs');
+    var active = document.querySelector('.tabs .tab.active');
+    if (!tabs || !active || tabs.scrollWidth <= tabs.clientWidth) return;
+    var tRect = tabs.getBoundingClientRect();
+    var aRect = active.getBoundingClientRect();
+    if (aRect.left < tRect.left) {
+      tabs.scrollLeft -= (tRect.left - aRect.left) + 8;
+    } else if (aRect.right > tRect.right) {
+      tabs.scrollLeft += (aRect.right - tRect.right) + 8;
+    }
+  }
+
+  /* Přepne na předchozí (−1) nebo následující (+1) viditelný krok průvodce. */
+  function wizardStep(delta) {
+    var steps = visibleSteps();
+    var index = stepIndex(state.tab);
+    var target = steps[index + delta];
+    if (target) switchTab(target.tab);
+  }
+
+  /* Menu „Nastavení" zvýrazní, když je otevřená některá z jeho záložek. */
+  function syncNavMore(name) {
+    var more = $('#navMore');
+    if (!more) return;
+    var btn = more.querySelector('.tab[data-tab="' + name + '"]');
+    var isActive = !!(btn && !btn.classList.contains('hidden'));
+    more.classList.toggle('has-active', isActive);
+  }
+
+  /* Změny viditelnosti záložek (role, partner režim) → přepočítat kroky. */
+  function watchTabVisibility() {
+    if (typeof MutationObserver === 'undefined') return;
+    var nav = document.querySelector('.app-nav');
+    if (!nav) return;
+    var observer = new MutationObserver(function () { refreshWizard(); });
+    Array.prototype.forEach.call(nav.querySelectorAll('.tab'), function (btn) {
+      observer.observe(btn, { attributes: true, attributeFilter: ['class'] });
+    });
   }
 
   /* ------------------------------ obnova hesla (FR-07) --------------------- */
@@ -946,8 +1074,20 @@
     }
 
     document.querySelectorAll('.tab').forEach(function (btn) {
-      btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+      btn.addEventListener('click', function () {
+        switchTab(btn.dataset.tab);
+        /* Po výběru záložky v menu „Nastavení" menu zavřeme. */
+        var more = $('#navMore');
+        if (more && more.contains(btn)) more.open = false;
+      });
     });
+
+    /* Průvodce krokem: tlačítka Zpět / Pokračovat ve spodní liště. */
+    var wizBack = $('#wizBack');
+    if (wizBack) wizBack.addEventListener('click', function () { wizardStep(-1); });
+    var wizNext = $('#wizNext');
+    if (wizNext) wizNext.addEventListener('click', function () { wizardStep(1); });
+    watchTabVisibility();
 
     // Registrace (FR-01 … FR-06, FR-74, FR-75) a obnova hesla (FR-07).
     if (window.QrRegistrace) {

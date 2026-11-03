@@ -15,7 +15,7 @@
 window.QR_CONFIG = {
   SUPABASE_URL: 'https://knirbrzowhhfduwcpbwm.supabase.co',
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtuaXJicnpvd2hoZmR1d2NwYndtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3Mjc2MzYsImV4cCI6MjEwOTMwMzYzNn0.vl2fu3yYzqoeXweHiHAEugJcdc5LBwHMAhOFu74T1MM',
-  APP_VERSION: '0.1.0'
+  APP_VERSION: '0.2.0'
 };
 
 // Odvozená hodnota – needitujte. Je definovaná jako getter, takže se vždy počítá

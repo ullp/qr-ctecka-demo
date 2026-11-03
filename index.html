@@ -125,6 +125,7 @@
 <div id="appView" class="hidden">
 
   <header class="topbar">
+    <div class="topbar-inner">
     <div class="brand">
       <div class="logo">QR</div>
       <div class="brand-text">
@@ -148,20 +149,43 @@
       </span>
       <button id="btnLogout" class="btn ghost small" type="button">Odhlásit</button>
     </div>
+    </div>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="seznam" role="tab"><span aria-hidden="true">📋</span> Seznam</button>
-    <button class="tab" data-tab="stitky" role="tab"><span aria-hidden="true">🏷️</span> Štítky</button>
-    <button class="tab" data-tab="inventura" role="tab"><span aria-hidden="true">📱</span> Inventura</button>
-    <button class="tab hidden" data-tab="prehled" id="tabBtnPrehled" role="tab"><span aria-hidden="true">📊</span> Přehled</button>
-    <button class="tab hidden" data-tab="platforma" id="tabBtnPlatforma" role="tab"><span aria-hidden="true">🛠️</span> Platforma</button>
-    <button class="tab hidden" data-tab="partneri" id="tabBtnPartneri" role="tab"><span aria-hidden="true">💰</span> Partneři</button>
-    <button class="tab hidden" data-tab="tym" id="tabBtnTym" role="tab"><span aria-hidden="true">👥</span> Tým</button>
-    <button class="tab hidden" data-tab="sso" id="tabBtnSso" role="tab"><span aria-hidden="true">🔐</span> SSO</button>
-    <button class="tab hidden" data-tab="archiv" id="tabBtnArchiv" role="tab"><span aria-hidden="true">🗄️</span> Archiv</button>
-    <button class="tab hidden" data-tab="klienti" id="tabBtnKlienti" role="tab"><span aria-hidden="true">🧑‍💼</span> Klienti</button>
-    <button class="tab hidden" data-tab="provize" id="tabBtnProvize" role="tab"><span aria-hidden="true">💰</span> Provize</button>
+  <nav class="app-nav" aria-label="Průvodce inventurou">
+    <div class="app-nav-inner">
+      <div class="tabs" role="tablist" aria-label="Kroky inventury">
+        <button class="tab tab-step active" data-tab="seznam" role="tab">
+          <span class="tab-num" aria-hidden="true">1</span>
+          <span class="tab-text"><b>Příprava</b><small>seznam a import</small></span>
+        </button>
+        <button class="tab tab-step" data-tab="stitky" role="tab">
+          <span class="tab-num" aria-hidden="true">2</span>
+          <span class="tab-text"><b>Štítky</b><small>tisk QR kódů</small></span>
+        </button>
+        <button class="tab tab-step" data-tab="inventura" role="tab">
+          <span class="tab-num" aria-hidden="true">3</span>
+          <span class="tab-text"><b>Skenování</b><small>inventura v terénu</small></span>
+        </button>
+        <button class="tab tab-step hidden" data-tab="prehled" id="tabBtnPrehled" role="tab">
+          <span class="tab-num" aria-hidden="true">4</span>
+          <span class="tab-text"><b>Dokončení</b><small>přehled a audit</small></span>
+        </button>
+      </div>
+
+      <details class="nav-more" id="navMore">
+        <summary class="nav-more-trigger"><span aria-hidden="true">⚙️</span> Nastavení</summary>
+        <div class="nav-more-menu" role="tablist" aria-label="Nastavení a správa">
+          <button class="tab hidden" data-tab="archiv" id="tabBtnArchiv" role="tab"><span aria-hidden="true">🗄️</span> Archiv</button>
+          <button class="tab hidden" data-tab="klienti" id="tabBtnKlienti" role="tab"><span aria-hidden="true">🧑‍💼</span> Klienti</button>
+          <button class="tab hidden" data-tab="provize" id="tabBtnProvize" role="tab"><span aria-hidden="true">💰</span> Provize</button>
+          <button class="tab hidden" data-tab="tym" id="tabBtnTym" role="tab"><span aria-hidden="true">👥</span> Tým</button>
+          <button class="tab hidden" data-tab="sso" id="tabBtnSso" role="tab"><span aria-hidden="true">🔐</span> SSO</button>
+          <button class="tab hidden" data-tab="platforma" id="tabBtnPlatforma" role="tab"><span aria-hidden="true">🛠️</span> Platforma</button>
+          <button class="tab hidden" data-tab="partneri" id="tabBtnPartneri" role="tab"><span aria-hidden="true">💰</span> Partneři</button>
+        </div>
+      </details>
+    </div>
   </nav>
 
   <main>
@@ -2104,6 +2128,17 @@
       </div>
     </section>
   </main>
+
+  <div id="wizardBar" class="wizard-bar hidden" role="group" aria-label="Průvodce krokem">
+    <div class="wizard-bar-inner">
+      <button id="wizBack" class="btn ghost" type="button">← Zpět</button>
+      <div class="wizard-mid">
+        <span id="wizProgress" class="wizard-progress">Krok 1</span>
+        <div id="wizDots" class="wizard-dots" aria-hidden="true"></div>
+      </div>
+      <button id="wizNext" class="btn primary" type="button">Pokračovat →</button>
+    </div>
+  </div>
 
   <footer class="foot">
     <span id="footMeta">—</span>
