@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>QR-Čtečka – inventura majetku</title>
+<meta name="description" content="Webová aplikace pro inventuru majetku: import seznamu, QR štítky na A4 archy, skupinový QR a inventura mobilem bez instalace." />
+<meta name="theme-color" content="#0b1220" />
+<link rel="stylesheet" href="styles.css" />
+<script src="config.js"></script>
+<!-- Lokální konfigurace pro vývoj (gitignored, viz README.md) – přepíše hodnoty
+     z config.js. Když soubor neexistuje, aplikace běží v DEMO režimu. -->
+<script src="config.local.js"></script>
+<script src="lib/ico.js"></script>
+<script src="lib/import.js"></script>
+<script src="lib/labels.js"></script>
+<script src="lib/printing.js"></script>
+<script src="lib/field.js"></script>
+<script src="lib/protokol.js"></script>
+<script src="lib/exportlib.js"></script>
+<script src="lib/prehled.js"></script>
+<script src="lib/offline.js"></script>
+<script src="lib/foto.js"></script>
+<script src="lib/prebytek.js"></script>
+<script src="lib/live.js"></script>
+<script src="lib/zaloha.js"></script>
+<script src="lib/zabezpeceni.js"></script>
+<script src="lib/firmy.js"></script>
+<script src="lib/partner.js"></script>
+<script src="lib/apikeys.js"></script>
+<script src="lib/integrace.js"></script>
+<script src="lib/archiv.js"></script>
+<script src="lib/ares.js"></script>
+<script src="lib/seznam.js"></script>
+<script src="lib/stitky.js"></script>
+<script src="lib/teren.js"></script>
+<script src="lib/registrace.js"></script>
+<script src="lib/platforma.js"></script>
+<script src="lib/cenik.js"></script>
+<script src="lib/tym.js"></script>
+<script src="lib/sso.js"></script>
+<script src="lib/rfid.js"></script>
+<script src="lib/vyuctovani.js"></script>
+<script src="lib/provize.js"></script>
+<script src="lib/doucneni.js"></script>
+</head>
+<body>
+
+<noscript>
+  <div class="noscript">QR-Čtečka potřebuje JavaScript. Povolte ho prosím v prohlížeči.</div>
+</noscript>
+
+<!-- ============================ PŘIHLÁŠENÍ ============================ -->
+<section id="loginView" class="login-view">
+  <div class="login-shell">
+
+    <aside class="login-hero">
+      <div class="hero-top">
+        <div class="logo logo-lg">QR</div>
+        <div>
+          <h1>QR-Čtečka</h1>
+          <p>Inventura majetku</p>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <span class="eyebrow">Bez instalace • bez hardwaru</span>
+        <h2>Inventura hotová během minut</h2>
+        <p class="lead">Nahrajte seznam majetku, vytiskněte QR štítky na A4 archy a v terénu validujte celé místnosti jedním skenem.</p>
+
+        <ul class="hero-features">
+          <li><b>Skupinový QR</b><span>jeden sken ověří celou místnost</span></li>
+          <li><b>Individuální ověření</b><span>dražší kusy mimo skupiny</span></li>
+          <li><b>B2B i B2C</b><span>firma s IČO i soukromá osoba</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-foot">
+        <span class="dot"></span>
+        <span id="modeLabel">Kontroluji konfiguraci…</span>
+      </div>
+    </aside>
+
+    <form id="loginForm" class="login-card" autocomplete="on">
+      <header class="login-head">
+        <span class="eyebrow">Přihlášení</span>
+        <h2>Vítejte zpět</h2>
+        <p>Přihlaste se ke své inventuře majetku.</p>
+      </header>
+
+      <label class="field">
+        <span class="field-label">Uživatelské jméno nebo e-mail</span>
+        <input id="loginUser" name="username" autocomplete="username" placeholder="např. ucetni@firma.cz" required />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Heslo</span>
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      </label>
+
+      <p id="loginError" class="login-error hidden"></p>
+
+      <div id="ssoLoginBox" class="hidden">
+        <button type="button" id="btnSsoLogin" class="btn ghost big">
+          Přihlásit se firemním účtem (SSO) <span aria-hidden="true">🏢</span>
+        </button>
+        <p id="ssoLoginHint" class="login-note small"></p>
+      </div>
+
+      <button type="submit" class="btn primary big">Přihlásit se <span aria-hidden="true">→</span></button>
+
+      <p id="demoNotice" class="login-note hidden">
+        <b>Demo režim:</b> Supabase není nakonfigurováno (viz <code>app/config.js</code>).
+        Přihlášení se neověřuje – slouží jen k prohlédnutí kostry aplikace.
+      </p>
+
+      <p class="login-foot">
+        <button type="button" id="btnRegister" class="link">Registrace firmy (B2B) nebo jednotlivce (B2C)</button>
+        <button type="button" id="btnForgot" class="link">Zapomenuté heslo</button>
+        <span class="muted small">FR-01 … FR-07, FR-74 … FR-77</span>
+      </p>
+    </form>
+  </div>
+</section>
+
+<!-- ============================== APLIKACE ============================== -->
+<div id="appView" class="hidden">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">QR</div>
+      <div class="brand-text">
+        <h1>QR-Čtečka</h1>
+        <div class="company-row">
+          <select id="companySwitch" class="company-switch hidden" title="Přepnout firmu"></select>
+          <p id="companyName">—</p>
+          <button id="btnAddCompany" class="btn ghost small hidden" type="button"
+                  title="Přidat další firmu pod tento účet (FR-55)">+ Firma</button>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="planBadge" class="badge">—</span>
+      <span class="user-chip">
+        <span id="userAvatar" class="avatar">?</span>
+        <span class="user-meta">
+          <span id="userName">—</span>
+          <span id="userRole" class="role-badge">—</span>
+        </span>
+      </span>
+      <button id="btnLogout" class="btn ghost small" type="button">Odhlásit</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="seznam" role="tab"><span aria-hidden="true">📋</span> Seznam</button>
+    <button class="tab" data-tab="stitky" role="tab"><span aria-hidden="true">🏷️</span> Štítky</button>
+    <button class="tab" data-tab="inventura" role="tab"><span aria-hidden="true">📱</span> Inventura</button>
+    <button class="tab hidden" data-tab="prehled" id="tabBtnPrehled" role="tab"><span aria-hidden="true">📊</span> Přehled</button>
+    <button class="tab hidden" data-tab="platforma" id="tabBtnPlatforma" role="tab"><span aria-hidden="true">🛠️</span> Platforma</button>
+    <button class="tab hidden" data-tab="partneri" id="tabBtnPartneri" role="tab"><span aria-hidden="true">💰</span> Partneři</button>
+    <button class="tab hidden" data-tab="tym" id="tabBtnTym" role="tab"><span aria-hidden="true">👥</span> Tým</button>
+    <button class="tab hidden" data-tab="sso" id="tabBtnSso" role="tab"><span aria-hidden="true">🔐</span> SSO</button>
+    <button class="tab hidden" data-tab="archiv" id="tabBtnArchiv" role="tab"><span aria-hidden="true">🗄️</span> Archiv</button>
+    <button class="tab hidden" data-tab="klienti" id="tabBtnKlienti" role="tab"><span aria-hidden="true">🧑‍💼</span> Klienti</button>
+    <button class="tab hidden" data-tab="provize" id="tabBtnProvize" role="tab"><span aria-hidden="true">💰</span> Provize</button>
+  </nav>
+
+  <main>
+    <div id="ssoPendingBox" class="card banner-info hidden">
+      <div class="card-head">
+        <span class="step">🏢</span>
+        <div>
+          <h2>Dokončení firemního přihlášení</h2>
+          <p id="ssoPendingText">—</p>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="btnSsoJoin" class="btn primary">Připojit se k firmě</button>
+      </div>
+    </div>
+
+    <section id="tab-seznam" class="panel active">
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Inventura</h2>
+            <p>Vyberte inventuru nebo založte novou (FR-17)</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Inventura</span>
+            <select id="invSelect"></select>
+          </label>
+          <label class="field grow">
+            <span class="field-label">Název nové inventury</span>
+            <input id="invName" placeholder="např. Inventura 2026" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Prefix kódů</span>
+            <input id="invPrefix" value="IQ" maxlength="8" autocomplete="off" />
+          </label>
+          <button id="btnNewInv" class="btn" type="button">Založit inventuru</button>
+        </div>
+        <p id="invInfo" class="muted small">—</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>Import ze souboru</h2>
+            <p>CSV nebo XLSX podle šablony – mapování sloupců a kontrola řádků (FR-11 … FR-14)</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnTemplate" class="btn ghost" type="button">Stáhnout šablonu (CSV)</button>
+          <label class="btn ghost file-btn">
+            Vybrat soubor
+            <input id="fileInput" type="file" accept=".csv,.txt,.xlsx,text/csv" hidden />
+          </label>
+          <span id="fileInfo" class="muted small">—</span>
+        </div>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Předvolba účetního systému</span>
+            <select id="importPreset">
+              <option value="">bez předvolby (auto podle hlaviček)</option>
+            </select>
+          </label>
+          <button id="btnImportPreset" class="btn" type="button">Použít předvolbu</button>
+        </div>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Profil mapování</span>
+            <select id="mapProfile"></select>
+          </label>
+          <button id="btnProfileLoad" class="btn ghost" type="button">Načíst profil</button>
+          <label class="field grow">
+            <span class="field-label">Uložit mapování jako</span>
+            <input id="profileName" placeholder="např. Export z Pohody" autocomplete="off" />
+          </label>
+          <button id="btnProfileSave" class="btn ghost" type="button">Uložit</button>
+          <button id="btnProfileDelete" class="btn ghost" type="button">Smazat</button>
+        </div>
+        <p id="profileInfo" class="muted small">—</p>
+
+        <div id="mapWrap" class="hidden">
+          <h3 class="sub">Mapování sloupců</h3>
+          <div id="mapGrid" class="map-grid"></div>
+          <div class="row">
+            <button id="btnPreview" class="btn" type="button">Zkontrolovat řádky</button>
+          </div>
+        </div>
+
+        <div id="previewWrap" class="hidden">
+          <h3 class="sub">Kontrola před importem</h3>
+          <p id="previewInfo" class="muted small"></p>
+          <div id="previewErrors" class="err-list"></div>
+          <div class="row">
+            <button id="btnImport" class="btn primary" type="button">Importovat</button>
+          </div>
+        </div>
+
+        <p id="importResult" class="muted small"></p>
+
+        <div id="batchWrap" class="hidden">
+          <h3 class="sub">Poslední dávky importu (lze vrátit)</h3>
+          <div id="batchList" class="err-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>QR kódy</h2>
+            <p>Přidělení inventárních kódů s náhledem a potvrzením (FR-15, FR-19)</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Prefix</span>
+            <input id="codePrefix" maxlength="8" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Začít od čísla</span>
+            <input id="codeStart" type="number" min="1" value="1" />
+          </label>
+          <label class="field checkbox">
+            <input id="codePreserve" type="checkbox" checked />
+            <span>Zachovat kódy z exportu</span>
+          </label>
+          <button id="btnCodePreview" class="btn" type="button">Náhled</button>
+          <button id="btnCodeApply" class="btn primary" type="button">Vytvořit kódy</button>
+        </div>
+        <p id="codeInfo" class="muted small">—</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2>Přehled majetku</h2>
+            <p id="itemsInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Filtr (kód, název, umístění)</span>
+            <input id="itemFilter" placeholder="např. židle" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Stav</span>
+            <select id="stateFilter">
+              <option value="">vše</option>
+              <option value="pending">nevyhodnoceno</option>
+              <option value="found">nalezeno</option>
+              <option value="not_found">nenalezeno</option>
+              <option value="moved">přemístěno</option>
+              <option value="surplus">přebytek</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table id="itemsTable">
+            <thead>
+              <tr>
+                <th class="check"><input id="checkAll" type="checkbox" title="Vybrat vše" /></th>
+                <th>Kód</th><th>Název</th><th>Umístění</th><th>Stav</th><th>Ověření</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="itemsEmpty" class="muted small hidden">Zatím žádný majetek – nahrajte soubor výše.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">5</span>
+          <div>
+            <h2>Skupiny a skupinový QR</h2>
+            <p>Seskupení kusů (místnost, sklad) a vygenerování skupinového QR (FR-22, FR-71)</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Název nové skupiny</span>
+            <input id="groupName" placeholder="např. Zasedačka A" autocomplete="off" />
+          </label>
+          <button id="btnGroupCreate" class="btn" type="button">Založit skupinu</button>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Skupina</span>
+            <select id="groupSelect"></select>
+          </label>
+          <button id="btnGroupRefresh" class="btn ghost" type="button">Aktualizovat QR</button>
+          <button id="btnGroupAdd" class="btn" type="button">Přidat vybrané kusy</button>
+          <button id="btnGroupRemove" class="btn ghost" type="button">Odebrat vybrané</button>
+          <button id="btnGroupDelete" class="btn ghost" type="button">Smazat skupinu</button>
+        </div>
+        <p id="groupInfo" class="muted small">—</p>
+
+        <h3 class="sub">Individuální ověření (FR-70)</h3>
+        <div class="row">
+          <button id="btnMarkIndividual" class="btn ghost" type="button">Označit vybrané</button>
+          <button id="btnUnmarkIndividual" class="btn ghost" type="button">Zrušit označení</button>
+          <label class="field">
+            <span class="field-label">Práh hodnoty (Kč)</span>
+            <input id="valueThreshold" type="number" min="0" step="1000" placeholder="např. 40000" />
+          </label>
+          <button id="btnMarkByValue" class="btn ghost" type="button">Označit podle hodnoty</button>
+        </div>
+        <p id="individualInfo" class="muted small">
+          Kusy označené pro individuální ověření nelze vložit do skupiny a vyžadují vlastní sken
+          (FR-71, FR-72). Hromadné označení podle hodnoty pracuje s údajem <code>value_czk</code>,
+          který přichází z účetních exportů.
+        </p>
+      </div>
+
+      <div class="card" id="rfidCard">
+        <div class="card-head">
+          <span class="step">6</span>
+          <div>
+            <h2>RFID tagy (FR-57)</h2>
+            <p id="rfidInfo">—</p>
+          </div>
+        </div>
+
+        <p class="small muted">
+          Tagy přiřadíte <strong>dávkou z čtečky</strong> (UHF čtečka v HID režimu posílá EPC jako
+          klávesy – stačí načítat a potvrzovat Enterem) nebo <strong>vložením seznamu</strong>
+          z CSV/textu. Terén pak umí skenovat tagem stejně jako QR kódem.
+        </p>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Tag z čtečky (EPC) – potvrďte Enterem</span>
+            <input id="rfidInput" placeholder="např. E2003412AABB0011" autocomplete="off" />
+          </label>
+          <button id="btnRfidAddTag" class="btn" type="button">Přidat do dávky</button>
+        </div>
+
+        <p id="rfidQueueInfo" class="muted small">Dávka je prázdná.</p>
+
+        <label class="field">
+          <span class="field-label">… nebo vložte seznam tagů (jeden na řádek, případně <code>kód;tag</code>)</span>
+          <textarea id="rfidList" rows="3" placeholder="E2003412AABB0011&#10;SK-0001;E2003412AABB0012"></textarea>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Režim přidělení</span>
+            <select id="rfidMode">
+              <option value="missing">Kusům bez tagu (v pořadí evidence)</option>
+              <option value="codes">Podle kódu kusů (formát kód;tag)</option>
+              <option value="selected">Vybraným kusům (zaškrtnuté v tabulce)</option>
+            </select>
+          </label>
+          <button id="btnRfidAssign" class="btn primary" type="button">Přidělit tagy</button>
+          <button id="btnRfidClearQueue" class="btn ghost" type="button">Vyprázdnit dávku</button>
+        </div>
+
+        <p id="rfidResult" class="muted small">—</p>
+
+        <h3 class="sub">Kus bez tagu? Najděte ho podle tagu nebo kódu</h3>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Kód kusu</span>
+            <input id="rfidItemCode" placeholder="např. SK-0001" autocomplete="off" />
+          </label>
+          <label class="field grow">
+            <span class="field-label">Tag</span>
+            <input id="rfidItemTag" placeholder="E2003412AABB0011" autocomplete="off" />
+          </label>
+          <button id="btnRfidSetOne" class="btn" type="button">Přidělit kusu</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="rfidMissingTable">
+            <thead><tr><th>Kód</th><th>Název</th><th>Umístění</th></tr></thead>
+            <tbody id="rfidMissingBody"></tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Zobrazeno je nejvýš 200 kusů bez tagu (FR-57).
+        </p>
+      </div>
+    </section>
+
+    <section id="tab-stitky" class="panel">
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Tisk štítků</h2>
+            <p>Dva štítky na kus (SEZNAM / MAJETEK) na A4 archy – PDF s přesnou mřížkou (FR-20, FR-21, FR-25)</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Zdroj kusů</span>
+            <select id="labelSource">
+              <option value="current">aktuální inventura (záložka Seznam)</option>
+              <option value="archive">dokončená inventura z archivu (FR-26)</option>
+            </select>
+          </label>
+          <label class="field grow hidden" id="labelArchiveWrap">
+            <span class="field-label">Archivovaná inventura</span>
+            <select id="labelArchiveSelect"></select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Šablona archu</span>
+            <select id="labelTemplate"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">QR (mm)</span>
+            <input id="qrSize" type="number" min="10" max="60" step="1" />
+          </label>
+          <label class="field grow">
+            <span class="field-label">Rozsah</span>
+            <select id="labelScope">
+              <option value="all">všechny kusy inventury</option>
+              <option value="filtered">jen kusy zobrazené v záložce Seznam</option>
+              <option value="not_found">jen nenalezené</option>
+              <option value="without_code">jen kusy bez kódu</option>
+            </select>
+          </label>
+          <label class="field grow">
+            <span class="field-label">Sada štítků</span>
+            <select id="labelKind">
+              <option value="both">obě sady (SEZNAM + MAJETEK)</option>
+              <option value="seznam">jen SEZNAM</option>
+              <option value="majetek">jen MAJETEK</option>
+            </select>
+          </label>
+        </div>
+        <p id="labelInfo" class="muted small">—</p>
+        <div class="row">
+          <button id="btnLabelPreview" class="btn" type="button">Náhled</button>
+          <button id="btnLabelPdf" class="btn primary" type="button">Stáhnout PDF štítků</button>
+          <button id="btnCalibration" class="btn ghost" type="button">Kalibrační arch</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>Náhled prvního archu</h2>
+            <p id="previewMeta">—</p>
+          </div>
+        </div>
+        <div id="sheetPreview" class="sheet-preview"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Skupinové štítky</h2>
+            <p>Jeden QR na místnost – skupina – N kusů (FR-23)</p>
+          </div>
+        </div>
+        <div id="groupLabelList" class="err-list"></div>
+        <div class="row">
+          <button id="btnGroupLabelPdf" class="btn primary" type="button">Stáhnout PDF skupinových štítků</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-inventura" class="panel">
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Moje inventura</h2>
+            <p>Průběh a zahájení inventury v terénu (FR-28)</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Inventura</span>
+            <select id="fieldInventory"></select>
+          </label>
+          <button id="btnFieldStart" class="btn" type="button">Zahájit inventuru</button>
+          <button id="btnFieldReload" class="btn ghost" type="button">Obnovit průběh</button>
+        </div>
+        <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+        <p id="fieldInfo" class="muted small">—</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>Skenování</h2>
+            <p>Kamera, ruční zadání nebo HID čtečka – skupinový QR označí celou místnost (FR-29 … FR-31)</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnScanStart" class="btn primary" type="button">Spustit kameru</button>
+          <button id="btnScanStop" class="btn ghost" type="button" disabled>Zastavit kameru</button>
+        </div>
+        <div id="scanner" class="scanner hidden"></div>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Kód (ručně nebo HID čtečkou)</span>
+            <input id="scanInput" placeholder="např. SK-0001 nebo GRP-0001" autocomplete="off" />
+          </label>
+          <button id="btnScanSubmit" class="btn" type="button">Načíst kód</button>
+        </div>
+
+        <div id="scanBanner" class="banner hidden"></div>
+        <div class="row">
+          <span id="offlineBadge" class="pill found">Online</span>
+          <span id="offlineInfo" class="muted small">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">2b</span>
+          <div>
+            <h2>Foto a dokument k položce</h2>
+            <p>Fotka z mobilu se zmenší na klientu a uloží do úložiště (FR-34)</p>
+          </div>
+        </div>
+
+        <p id="fotoEmpty" class="muted small">Vyberte kus v tabulce skenů nebo v seznamu majetku.</p>
+
+        <div id="fotoBody" class="hidden">
+          <div class="row">
+            <span class="pill">Kus</span>
+            <strong id="fotoItemName">—</strong>
+            <span id="fotoItemCode" class="muted small">—</span>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="field-label">Fotka nebo dokument (JPEG, PNG, WebP, HEIC, PDF)</span>
+              <input id="fotoFile" type="file" accept="image/*,application/pdf" capture="environment" />
+            </label>
+            <span id="fotoFileName" class="muted small">—</span>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="field-label">Poznámka k fotce (nepovinná)</span>
+              <input id="fotoNote" placeholder="např. poškozený kryt" autocomplete="off" />
+            </label>
+            <button id="fotoUploadBtn" class="btn primary" type="button">Nahrát</button>
+          </div>
+
+          <p id="fotoStatus" class="small muted"></p>
+          <p id="fotoHint" class="small muted"></p>
+
+          <div id="fotoList" class="foto-list"></div>
+        </div>
+      </div>
+
+      <div class="card" id="surplusCard">
+        <div class="card-head">
+          <span class="step">2c</span>
+          <div>
+            <h2>Přebytek na místě</h2>
+            <p>Kus, který na místě je, ale v seznamu není – kód přidělíme nebo použijeme naskenovaný (FR-35)</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Název kusu</span>
+            <input id="surplusName" placeholder="např. Nalezená vrtačka" autocomplete="off" />
+          </label>
+          <label class="field grow">
+            <span class="field-label">Umístění</span>
+            <input id="surplusLocation" placeholder="např. Dílna" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Kód (vlastní nebo naskenovaný)</span>
+            <input id="surplusCode" placeholder="např. SK-9001" autocomplete="off" />
+          </label>
+          <label class="checkbox">
+            <input id="surplusGenerate" type="checkbox" checked />
+            <span>Přidělit kód automaticky (FR-15)</span>
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Technický stav</span>
+            <select id="surplusTech">
+              <option value="">—</option>
+              <option value="1">1 – dobrý</option>
+              <option value="2">2 – poškozený</option>
+              <option value="3">3 – nefunkční</option>
+            </select>
+          </label>
+          <label class="field grow">
+            <span class="field-label">Poznámka</span>
+            <input id="surplusNote" placeholder="např. v evidenci není" autocomplete="off" />
+          </label>
+          <button id="surplusSave" class="btn primary" type="button">Zaevidovat přebytek</button>
+          <button id="surplusClear" class="btn ghost" type="button">Vyčistit</button>
+        </div>
+
+        <p id="surplusHint" class="small muted"></p>
+        <p id="surplusStatus" class="small muted"></p>
+      </div>
+
+      <div class="card" id="liveCard">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Průběh naživo</h2>
+            <p>Kdo, kolik a kde skenuje – obnovuje se samo při každé změně (FR-38, FR-40)</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <span id="liveBadge" class="pill">—</span>
+          <span id="liveScanners" class="pill">0</span>
+          <span class="muted small">skenujících</span>
+          <button id="liveRefresh" class="btn ghost" type="button">Obnovit</button>
+        </div>
+
+        <p id="liveSummary" class="small">—</p>
+        <p id="livePace" class="small muted"></p>
+        <p id="liveEta" class="small muted"></p>
+        <p id="liveStatus" class="small muted"></p>
+
+        <h3 class="subhead">Kdo skenuje</h3>
+        <div class="table-wrap">
+          <table id="liveUsersTable">
+            <thead>
+              <tr>
+                <th>Uživatel</th><th>Role</th><th>Kusů celkem</th>
+                <th>Za posledních 15 min</th><th>Naposledy</th>
+              </tr>
+            </thead>
+            <tbody id="liveUsersBody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Kde (po umístěních)</h3>
+        <div class="table-wrap">
+          <table id="livePlacesTable">
+            <thead>
+              <tr><th>Umístění</th><th>Kusů</th><th>Vyhodnoceno</th><th>%</th></tr>
+            </thead>
+            <tbody id="livePlacesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Fronta skenů (offline)</h2>
+            <p>Skeny uložené bez připojení se doposílají po obnovení sítě (FR-39)</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnFlushQueue" class="btn primary" type="button" disabled>Doposlat frontu</button>
+          <button id="btnOfflineReload" class="btn ghost" type="button">Obnovit stav</button>
+        </div>
+        <div class="table-wrap">
+          <table id="offlineQueueTable">
+            <thead><tr><th>Kód</th><th>Zdroj</th><th>Uloženo</th></tr></thead>
+            <tbody id="offlineQueueBody"></tbody>
+          </table>
+        </div>
+        <p id="offlineQueueEmpty" class="muted small">Fronta je prázdná – vše je odesláno.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Naposledy naskenovaný kus</h2>
+            <p id="lastItemInfo">—</p>
+          </div>
+        </div>
+        <div id="lastItemWrap" class="hidden">
+          <div class="row">
+            <button class="btn state-btn" data-state="found" type="button">Nalezeno</button>
+            <button class="btn ghost state-btn" data-state="not_found" type="button">Nenalezeno</button>
+            <button class="btn ghost state-btn" data-state="moved" type="button">Přemístěno</button>
+            <button class="btn ghost state-btn" data-state="surplus" type="button">Přebytek</button>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span class="field-label">Technický stav</span>
+              <select id="techState">
+                <option value="">— nevyplněno —</option>
+                <option value="1">1 – dobrý</option>
+                <option value="2">2 – poškozený</option>
+                <option value="3">3 – nefunkční</option>
+              </select>
+            </label>
+            <label class="field grow">
+              <span class="field-label">Poznámka</span>
+              <input id="itemNote" placeholder="např. poškozený kryt" autocomplete="off" />
+            </label>
+            <button id="btnSaveState" class="btn primary" type="button">Uložit</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2>Historie skenů</h2>
+            <p>Posledních 20 skenů; poslední lze vrátit (FR-37)</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnUndoLast" class="btn ghost" type="button">Vrátit poslední sken</button>
+        </div>
+        <div class="table-wrap">
+          <table id="scanTable">
+            <thead><tr><th>Čas</th><th>Kód</th><th>Výsledek</th><th>Zdroj</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="scanEmpty" class="muted small hidden">Zatím žádné skeny.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">5</span>
+          <div>
+            <h2>Odeslání ke schválení a protokol</h2>
+            <p>Kontrola, že nic nezůstalo nevyhodnoceno, a protokol o inventuře v PDF (FR-42, FR-47)</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnSubmitCheck" class="btn ghost" type="button">Zkontrolovat před odesláním</button>
+          <button id="btnFieldSubmit" class="btn primary" type="button">Odeslat ke schválení</button>
+          <button id="btnProtocolPdf" class="btn" type="button">Stáhnout protokol PDF</button>
+        </div>
+        <p id="submitCheckInfo" class="muted small">Zkontrolujte inventuru před odesláním účetní.</p>
+        <p id="protocolInfo" class="muted small"></p>
+      </div>
+    </section>
+
+    <!-- ============ ZÁLOŽKA PŘEHLED (nástěnka a audit) ============ -->
+    <section id="tab-prehled" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Nástěnka firmy</h2>
+            <p id="dashboardInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnDashboardReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <div id="dashboardAlerts"></div>
+        <div id="dashboardKpi" class="kpi-grid"></div>
+        <p id="dashboardActivity" class="muted small">—</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>Nedokončené inventury</h2>
+            <p>Stav, průběh a stáří – blížící se termíny (FR-51)</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="dashboardOpenTable">
+            <thead>
+              <tr>
+                <th>Inventura</th><th>Stav</th><th>Kusů</th><th>Nevyhodnoceno</th>
+                <th>Nenalezeno</th><th>Vyhodnoceno</th><th>Stáří</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardOpenBody"></tbody>
+          </table>
+        </div>
+        <p id="dashboardOpenEmpty" class="muted small hidden">Žádná nedokončená inventura.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Audit (kdo, kdy, co změnil)</h2>
+            <p id="auditInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Akce</span>
+            <select id="auditActionFilter"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Entita</span>
+            <select id="auditEntityFilter"></select>
+          </label>
+          <label class="field grow">
+            <span class="field-label">Uživatel</span>
+            <select id="auditActorFilter"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Od</span>
+            <input id="auditFrom" type="date" />
+          </label>
+          <label class="field">
+            <span class="field-label">Do</span>
+            <input id="auditTo" type="date" />
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnAuditReload" class="btn" type="button">Filtrovat</button>
+          <button id="btnAuditMore" class="btn ghost hidden" type="button">Načíst další</button>
+          <button id="btnAuditExport" class="btn ghost" type="button">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table id="auditTable">
+            <thead>
+              <tr><th>Kdy</th><th>Akce</th><th>Entita</th><th>Kdo</th><th>Data</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+        <p id="auditEmpty" class="muted small hidden">Žádné záznamy neodpovídají filtru.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2>E-mailová oznámení</h2>
+            <p id="notifyInfo">—</p>
+          </div>
+        </div>
+        <p class="muted small">
+          Oznámení „odesláno ke schválení“, „schváleno“ a „vráceno k doplnění“ se
+          řadí do outboxu na serveru; odesílá je Edge Function přes nakonfigurované
+          SMTP (FR-52). Když SMTP chybí, zůstane zpráva v přehledu jako přeskočená.
+        </p>
+        <div class="row">
+          <button id="btnNotifySend" class="btn primary hidden" type="button">Odeslat čekající</button>
+          <button id="btnNotifyRequeue" class="btn ghost hidden" type="button">Vrátit neúspěšné do fronty</button>
+          <button id="btnNotifyReload" class="btn ghost" type="button">Obnovit přehled</button>
+        </div>
+        <div class="table-wrap">
+          <table id="notifyTable">
+            <thead>
+              <tr><th>Kdy</th><th>Druh</th><th>Příjemce</th><th>Předmět</th><th>Stav</th></tr>
+            </thead>
+            <tbody id="notifyBody"></tbody>
+          </table>
+        </div>
+        <p id="notifyEmpty" class="muted small hidden">Zatím žádná oznámení.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">5</span>
+          <div>
+            <h2>API klíče (čtení dat)</h2>
+            <p id="apiInfo">—</p>
+          </div>
+        </div>
+        <p class="muted small">
+          Veřejné API umí číst inventury a majetek (FR-53). Klíč se zobrazí
+          <strong>jen jednou</strong> – v databázi je uložen pouze jeho hash.
+          Limit požadavků chrání data i provoz (11.9).
+        </p>
+        <div class="row" id="apiCreateWrap">
+          <label class="field grow">
+            <span class="field-label">Název klíče</span>
+            <input id="apiKeyName" placeholder="např. Pohoda export" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Limit / min</span>
+            <select id="apiKeyLimit">
+              <option value="30">30</option>
+              <option value="60" selected>60</option>
+              <option value="300">300</option>
+              <option value="1000">1000</option>
+            </select>
+          </label>
+          <button id="btnApiKeyCreate" class="btn primary" type="button">Vytvořit klíč</button>
+          <button id="btnApiReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+
+        <div id="apiNewKey" class="banner ok hidden">
+          <p id="apiNewKeyInfo" class="small">—</p>
+          <p><code id="apiNewKeyValue"></code></p>
+          <div class="row">
+            <button id="btnApiKeyCopy" class="btn small" type="button">Kopírovat klíč</button>
+            <button id="btnApiKeyHide" class="btn ghost small" type="button">Skrýt</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="apiKeysTable">
+            <thead>
+              <tr><th>Název</th><th>Rozsah</th><th>Používání</th><th>Vytvořen</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="apiKeysBody"></tbody>
+          </table>
+        </div>
+        <p id="apiKeysEmpty" class="muted small hidden">Zatím žádný klíč.</p>
+
+        <h3 class="subhead">Ukázka volání</h3>
+        <pre class="code-block">curl -H "X-API-Key: &lt;váš klíč&gt;" \
+  https://&lt;projekt&gt;.supabase.co/functions/v1/public-api/v1/me
+
+# seznam inventur, kusy inventury, dohledání kusu podle kódu:
+#   /v1/inventories?limit=50
+#   /v1/inventories/{id}/items?state=not_found
+#   /v1/items?code=SK-0001</pre>
+      </div>
+    </section>
+
+    <!-- ==================== ZÁLOŽKA PLATFORMA (jen superadmin) ==================== -->
+    <section id="tab-platforma" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Metriky platformy</h2>
+            <p id="platformMetrics">—</p>
+          </div>
+        </div>
+        <p class="muted small">
+          Souhrnné počty bez přístupu k obsahu firem (FR-64, FR-69). Data firmy
+          (majetek, skeny, audit) se zobrazují jen v otevřené podpůrné relaci (FR-67).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>Firmy platformy</h2>
+            <p id="platformInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Filtr (název, IČO, e-mail, tarif)</span>
+            <input id="platformFilter" placeholder="např. škola" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Stav</span>
+            <select id="platformStatusFilter">
+              <option value="">vše</option>
+              <option value="pending">čeká na schválení</option>
+              <option value="active">aktivní</option>
+              <option value="suspended">pozastavená</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Tarif</span>
+            <select id="platformPlanFilter"><option value="">všechny tarify</option></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Objem od (kusů)</span>
+            <input id="platformVolumeFilter" type="number" min="0" step="10" placeholder="0" />
+          </label>
+          <button id="btnPlatformReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <div class="table-wrap">
+          <table id="platformTable">
+            <thead>
+              <tr>
+                <th>Firma</th><th>Typ / IČO</th><th>Tarif</th><th>Objem</th><th>Stav</th><th>Akce</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="platformEmpty" class="muted small hidden">Žádná firma neodpovídá filtru.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Provozní přehledy platformy</h2>
+            <p id="opsInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnOpsReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <div id="opsKpi" class="kpi-grid"></div>
+        <div class="table-wrap">
+          <table id="opsTable">
+            <thead>
+              <tr><th>Firma / tarif</th><th>Spotřeba a aktivita</th><th>Obnovení</th>
+                <th>Poslední aktivita</th></tr>
+            </thead>
+            <tbody id="opsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= PLÁNOVAČ OZNÁMENÍ (FR-52, FR-69) ================= -->
+      <div class="card" id="notifyHealthCard">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2>Plánovač oznámení</h2>
+            <p id="notifyHealthInfo">—</p>
+          </div>
+        </div>
+        <p class="muted small">
+          E-mailová oznámení odesílá <strong>externí plánovač</strong> (cron, systemd nebo
+          GitHub Action – viz README, část „Plánovač oznámení“). Tady je vidět, kdy naposledy
+          běžel a zda se fronta nevyzvedává. Zaseknutí se hlásí, když je nejstarší zpráva
+          starší než <strong id="notifyHealthThreshold">—</strong>, když zprávy čekají na řadě
+          a plánovač dlouho neběžel, nebo když některý běh zůstal nedokončený.
+        </p>
+        <div id="notifyHealthWarn" class="banner warn hidden"></div>
+        <div class="row">
+          <button id="btnNotifyHealthReload" class="btn ghost" type="button">Obnovit stav</button>
+          <button id="btnNotifyRunsPurge" class="btn ghost" type="button">Uklidit staré běhy</button>
+        </div>
+        <div id="notifyHealthKpi" class="kpi-grid"></div>
+        <div class="table-wrap">
+          <table id="notifyRunsTable">
+            <thead>
+              <tr><th>Začátek</th><th>Kdo</th><th>Trvání</th><th>Výsledek</th><th>Na řadě zbývalo</th></tr>
+            </thead>
+            <tbody id="notifyRunsBody"></tbody>
+          </table>
+        </div>
+        <p id="notifyRunsEmpty" class="muted small hidden">Zatím žádné běhy plánovače.</p>
+      </div>
+
+      <div id="companyDetail" class="card hidden">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2 id="companyDetailTitle">Detail firmy</h2>
+            <p id="companyDetailMeta">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnCompanyDetailReload" class="btn ghost" type="button">Obnovit detail</button>
+          <button id="btnCompanyDetailClose" class="btn ghost" type="button">Zavřít detail</button>
+        </div>
+
+        <h3 class="subhead">Tarif a limity (FR-61, FR-65)</h3>
+        <p id="companyPlanInfo" class="muted small">—</p>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Tarif</span>
+            <select id="companyPlanSelect"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Období</span>
+            <select id="companyPlanPeriod">
+              <option value="monthly">měsíčně</option>
+              <option value="yearly">ročně</option>
+            </select>
+          </label>
+          <button id="btnCompanyPlanSave" class="btn primary" type="button">Změnit tarif</button>
+        </div>
+
+        <h3 class="subhead">Uživatelé firmy (FR-66)</h3>
+        <p id="companyUsersInfo" class="muted small">—</p>
+        <div class="table-wrap">
+          <table id="companyUsersTable">
+            <thead>
+              <tr><th>Uživatel</th><th>Role</th><th>Stav</th><th>Poslední přihlášení</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="companyUsersBody"></tbody>
+          </table>
+        </div>
+        <p id="companyUsersEmpty" class="muted small hidden">Firma nemá žádné uživatele.</p>
+
+        <h3 class="subhead">Inventury firmy (FR-65)</h3>
+        <div class="table-wrap">
+          <table id="companyInventoriesTable">
+            <thead><tr><th>Inventura</th><th>Stav</th><th>Kusů</th><th>Dokončeno</th></tr></thead>
+            <tbody id="companyInventoriesBody"></tbody>
+          </table>
+        </div>
+        <p id="companyInventoriesEmpty" class="muted small hidden">Firma nemá žádné inventury.</p>
+
+        <h3 class="subhead">Podpůrný vstup do dat (FR-67)</h3>
+        <p id="companySupportInfo" class="muted small">—</p>
+        <p id="companyDataOpen" class="banner ok small hidden">
+          Podpůrná relace je otevřená – přístup do dat firmy je zaznamenán v audit_log a vidí ho zákazník.
+        </p>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Platnost</span>
+            <select id="supportMinutes">
+              <option value="15">15 minut</option>
+              <option value="60" selected>60 minut</option>
+              <option value="240">4 hodiny</option>
+              <option value="480">8 hodin</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Rozsah</span>
+            <select id="supportScope">
+              <option value="read" selected>jen čtení</option>
+              <option value="write">čtení i zápis</option>
+            </select>
+          </label>
+          <button id="btnSupportOpen" class="btn" type="button">Otevřít podpůrnou relaci</button>
+        </div>
+        <div class="table-wrap">
+          <table id="companySupportTable">
+            <thead><tr><th>Superadmin</th><th>Relace</th><th>Akce</th></tr></thead>
+            <tbody id="companySupportBody"></tbody>
+          </table>
+        </div>
+        <p id="companySupportEmpty" class="muted small hidden">Zatím žádný podpůrný vstup.</p>
+
+        <h3 class="subhead">Poslední změny v auditu firmy</h3>
+        <div class="table-wrap">
+          <table id="companyAuditTable">
+            <thead><tr><th>Kdy</th><th>Akce</th><th>Entita</th><th>Kdo</th><th>Data</th></tr></thead>
+            <tbody id="companyAuditBody"></tbody>
+          </table>
+        </div>
+        <p id="companyAuditEmpty" class="muted small hidden">Audit je prázdný.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2>Ceník (tarify, limity, funkce)</h2>
+            <p id="cenikInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnPlanNew" class="btn" type="button">Nový tarif</button>
+          <button id="btnCenikReload" class="btn ghost" type="button">Obnovit ceník</button>
+        </div>
+        <div class="table-wrap">
+          <table id="cenikTable">
+            <thead>
+              <tr><th>Kód / název</th><th>Větev</th><th>Cena</th><th>Funkce</th><th>Stav</th><th>Akce</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="planEditor" class="card hidden">
+        <div class="card-head">
+          <span class="step">5</span>
+          <div>
+            <h2 id="planEditorTitle">Nový tarif</h2>
+            <p>Změna ceníku je konfigurace, nikoli nasazení (kapitola 11.11); každou změnu verzuje historie (FR-63)</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Kód</span>
+            <input id="planCode" placeholder="např. b2b_small" autocomplete="off" />
+          </label>
+          <label class="field grow">
+            <span class="field-label">Název</span>
+            <input id="planName" placeholder="např. B2B Malá firma" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Větev</span>
+            <select id="planAudience">
+              <option value="b2b">B2B</option>
+              <option value="b2c">B2C</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Cena měsíčně</span>
+            <input id="planPriceMonth" type="number" min="0" step="10" value="0" />
+          </label>
+          <label class="field">
+            <span class="field-label">Cena ročně</span>
+            <input id="planPriceYear" type="number" min="0" step="10" value="0" />
+          </label>
+          <label class="field">
+            <span class="field-label">Měna</span>
+            <input id="planCurrency" value="CZK" />
+          </label>
+          <label class="field">
+            <span class="field-label">Řazení</span>
+            <input id="planSort" type="number" min="1" step="10" value="100" />
+          </label>
+          <label class="field radio">
+            <input id="planActive" type="checkbox" checked />
+            <span>Aktivní</span>
+          </label>
+        </div>
+
+        <h3 class="subhead">Limity (FR-59) – prázdné pole znamená bez omezení</h3>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Kusů majetku</span>
+            <input id="limit_items" type="number" min="0" step="10" placeholder="bez omezení" />
+          </label>
+          <label class="field">
+            <span class="field-label">Uživatelů</span>
+            <input id="limit_users" type="number" min="0" placeholder="bez omezení" />
+          </label>
+          <label class="field">
+            <span class="field-label">Inventur</span>
+            <input id="limit_inventories" type="number" min="0" placeholder="bez omezení" />
+          </label>
+          <label class="field">
+            <span class="field-label">Skupin</span>
+            <input id="limit_groups" type="number" min="0" placeholder="bez omezení" />
+          </label>
+          <label class="field">
+            <span class="field-label">Firem</span>
+            <input id="limit_companies" type="number" min="0" placeholder="bez omezení" />
+          </label>
+          <label class="field">
+            <span class="field-label">Retence (dny)</span>
+            <input id="limit_retention_days" type="number" min="0" placeholder="bez omezení" />
+          </label>
+        </div>
+
+        <h3 class="subhead">Funkce tarifu (FR-60)</h3>
+        <div class="row">
+          <label class="field radio"><input id="feature_workflow" type="checkbox" /><span>Workflow</span></label>
+          <label class="field radio"><input id="feature_protocol" type="checkbox" /><span>Protokol</span></label>
+          <label class="field radio"><input id="feature_audit" type="checkbox" /><span>Audit</span></label>
+          <label class="field radio"><input id="feature_photos" type="checkbox" /><span>Foto</span></label>
+          <label class="field radio"><input id="feature_offline" type="checkbox" /><span>Offline</span></label>
+          <label class="field radio"><input id="feature_individual_only" type="checkbox" /><span>Individuální ověření</span></label>
+          <label class="field radio"><input id="feature_api" type="checkbox" /><span>API</span></label>
+          <label class="field radio"><input id="feature_sso" type="checkbox" /><span>SSO</span></label>
+          <label class="field radio"><input id="feature_sla" type="checkbox" /><span>SLA</span></label>
+        </div>
+
+        <div class="row">
+          <button id="btnPlanSave" class="btn primary" type="button">Uložit tarif</button>
+          <button id="btnPlanCancel" class="btn ghost" type="button">Zavřít editor</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">6</span>
+          <div>
+            <h2>Historie ceníku</h2>
+            <p id="cenikHistoryInfo">—</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="cenikHistoryTable">
+            <thead><tr><th>Kdy</th><th>Tarif</th><th>Změny</th><th>Poznámka</th></tr></thead>
+            <tbody id="cenikHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    <!-- ==================== ZÁLOŽKA PLATFORMA – PARTNERSKÝ PROGRAM ==================== -->
+    <section id="tab-partneri" class="panel">
+      <div class="card" id="partneriCard">
+        <div class="card-head">
+          <span class="step">💰</span>
+          <div>
+            <h2>Partnerský program</h2>
+            <p id="partneriInfo">—</p>
+          </div>
+        </div>
+
+        <p class="small muted">
+          Provize partnera je <strong>15 % z prvního roku</strong> za každého přivedeného klienta
+          (12.4). Sazbu, délku období a minimální výplatu nastavuje superadmin; u jednotlivých
+          partnerů lze dohodnout individuální sazbu.
+        </p>
+
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Sazba programu (%)</span>
+            <input id="partneriRate" type="number" min="0" max="100" step="0.5" placeholder="15" />
+          </label>
+          <label class="field">
+            <span class="field-label">Provizní období (měsíce)</span>
+            <input id="partneriMonths" type="number" min="1" max="60" step="1" placeholder="12" />
+          </label>
+          <label class="field">
+            <span class="field-label">Minimální výplata</span>
+            <input id="partneriPayoutMin" type="number" min="0" step="100" placeholder="0" />
+          </label>
+          <button id="btnPartneriSave" class="btn primary" type="button">Uložit program</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="partneriTable">
+            <thead>
+              <tr><th>Partner</th><th>Sazba</th><th>Klienti</th><th>Nevyúčtováno</th>
+                  <th>Vyúčtováno</th><th>Vyplaceno</th><th>Doklady</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="partneriBody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">Vyúčtování k vydání</h3>
+        <div class="table-wrap">
+          <table id="partneriStatementsTable">
+            <thead>
+              <tr><th>Doklad</th><th>Partner</th><th>Období</th><th>Částka</th><th>Stav</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="partneriStatementsBody"></tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Vydáním dokladu se provize označí jako vyúčtované, potvrzením úhrady jako vyplacené.
+          Platby klientů a propojení dokladu s naším fakturačním systémem najdete v kartě
+          <strong>Platby klientů a doúčtnění</strong> níže.
+        </p>
+      </div>
+
+      <!-- ============ PLATBY KLIENTŮ A DOÚČTNĚNÍ (FR-56, 12.4) ============ -->
+      <div class="card" id="doucneniCard">
+        <div class="card-head">
+          <span class="step">🧾</span>
+          <div>
+            <h2>Platby klientů a doúčtnění</h2>
+            <p id="doucneniSummary">—</p>
+          </div>
+        </div>
+
+        <p class="small muted">
+          Platby klientů jsou <strong>naše pohledávky</strong> – eviduje je superadmin a aplikace
+          je páruje s provizemi partnera podle předplatného nebo období (12.4). Je-li v programu
+          zapnuté <em>vyžadování úhrady klienta</em>, jdou do vyúčtování jen provize s doloženou platbou.
+        </p>
+
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Firma (klient)</span>
+            <select id="doucneniCompany"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Částka</span>
+            <input id="doucneniAmount" placeholder="např. 1234,50" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Datum úhrady</span>
+            <input id="doucneniPaidAt" type="date" />
+          </label>
+          <label class="field">
+            <span class="field-label">Číslo faktury</span>
+            <input id="doucneniInvoice" placeholder="FV-2026-0001" autocomplete="off" />
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Období od</span>
+            <input id="doucneniPeriodFrom" type="date" />
+          </label>
+          <label class="field">
+            <span class="field-label">Období do</span>
+            <input id="doucneniPeriodTo" type="date" />
+          </label>
+          <label class="field">
+            <span class="field-label">Způsob platby</span>
+            <select id="doucneniMethod">
+              <option value="bank">převodem</option>
+              <option value="card">kartou</option>
+              <option value="cash">hotově</option>
+              <option value="other">jinak</option>
+            </select>
+          </label>
+          <button id="btnDoucneniAdd" class="btn primary" type="button">Evidovat platbu</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="doucneniPaymentsTable">
+            <thead>
+              <tr><th>Klient</th><th>Faktura</th><th>Uhrazeno</th><th>Období</th><th>Částka</th>
+                  <th>Způsob</th><th>Párování</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="doucneniPaymentsBody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">Import plateb z našeho účetnictví</h3>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Soubor plateb (CSV)</span>
+            <input id="doucneniImportFile" type="file" accept=".csv,text/csv" />
+          </label>
+          <button id="btnDoucneniTemplate" class="btn ghost" type="button">Stáhnout vzor</button>
+          <button id="btnDoucneniImport" class="btn primary" type="button">Naimportovat</button>
+          <button id="doucneniReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <p id="doucneniImportInfo" class="small muted"></p>
+
+        <h3 class="sub">Vyúčtování a náš fakturační systém</h3>
+        <p class="small muted">
+          Tlačítkem <em>Náš doklad</em> přiřadíte vyúčtování číslo dokladu z našeho účetnictví,
+          tlačítkem <em>Export</em> stáhnete podklad (CSV) pro jeho zaevidování. Úhrady partnerům
+          se doúčtují importem souboru z účetnictví (doklad, datum úhrady, odkaz na úhradu).
+        </p>
+        <div class="table-wrap">
+          <table id="doucneniStatementsTable">
+            <thead>
+              <tr><th>Doklad</th><th>Partner</th><th>Období</th><th>Částka</th><th>Náš doklad</th>
+                  <th>Stav</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="doucneniStatementsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Soubor úhrad (CSV)</span>
+            <input id="doucneniPayoutFile" type="file" accept=".csv,text/csv" />
+          </label>
+          <button id="btnDoucneniPayouts" class="btn primary" type="button">Naimportovat úhrady</button>
+        </div>
+        <p id="doucneniPayoutInfo" class="small muted"></p>
+      </div>
+    </section>
+
+    </section>
+
+    <!-- ==================== ZÁLOŽKA TÝM (majitel firmy) ==================== -->
+    <section id="tab-sso" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="step">🔐</span>
+          <div>
+            <h2>Firemní přihlášení (SSO)</h2>
+            <p id="ssoStatusText">—</p>
+          </div>
+        </div>
+
+        <p class="small muted">
+          Zaměstnanci se přihlásí svým firemním účtem u poskytovatele identity
+          (Entra ID, Google Workspace, Okta…) a do aplikace se dostanou bez
+          samostatného hesla (FR-10). V tarifu Velká organizace.
+        </p>
+
+        <p id="ssoEngineNote" class="small muted hidden"></p>
+
+        <div id="ssoSummary" class="hidden">
+          <div class="table-wrap">
+            <table id="ssoSummaryTable">
+              <tbody id="ssoSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Doména firmy</span>
+            <input id="ssoDomain" placeholder="firma.cz" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Výchozí role nových členů</span>
+            <select id="ssoDefaultRole">
+              <option value="inventorist">Inventarizátor</option>
+              <option value="accountant">Účetní</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Metadata poskytovatele identity – odkaz</span>
+          <input id="ssoMetadataUrl" placeholder="https://idp.firma.cz/app/…/sso/saml/metadata" autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">… nebo metadata přímo (XML)</span>
+          <textarea id="ssoMetadataXml" rows="3" placeholder="&lt;EntityDescriptor …&gt;"></textarea>
+        </label>
+
+        <div class="row">
+          <label class="field radio"><input id="ssoAutoJoin" type="checkbox" checked /><span>Automaticky připojit nové členy</span></label>
+          <label class="field radio"><input id="ssoEnforce" type="checkbox" /><span>Vynutit přihlášení přes SSO</span></label>
+        </div>
+
+        <p id="ssoError" class="login-error hidden"></p>
+
+        <div class="row">
+          <button id="btnSsoSave" class="btn primary" type="button">Nastavit SSO</button>
+          <button id="btnSsoSync" class="btn ghost" type="button">Obnovit metadata</button>
+          <button id="btnSsoRemove" class="btn ghost danger" type="button">Odebrat SSO</button>
+        </div>
+
+        <p class="small muted">
+          Co předat správci vaší identity: <strong>SP metadata</strong> na adrese
+          <code id="ssoSpPath">/auth/v1/sso/saml/metadata</code> – v nich je ACS URL
+          i veřejný certifikát aplikace.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== ZÁLOŽKA TÝM (majitel firmy) ==================== -->
+    <section id="tab-tym" class="panel">
+      <div class="card" id="accountTypeCard">
+        <div class="card-head">
+          <span class="step">0</span>
+          <div>
+            <h2>Typ účtu (B2C / B2B)</h2>
+            <p id="accountTypeInfo">—</p>
+          </div>
+        </div>
+
+        <p class="small muted">
+          Přechod mezi B2C a B2B je bez ztráty dat – kusy, inventury, skeny i historie
+          zůstávají, mění se firemní údaje a tarif (FR-76).
+        </p>
+
+        <div id="accountTypeB2c" class="hidden">
+          <p class="small muted">
+            Chcete přejít na <strong>B2B</strong> (firma s IČO a týmem)? Doplňte prosím firemní údaje.
+          </p>
+          <div class="row">
+            <label class="field">
+              <span class="field-label">IČO</span>
+              <input id="switchIco" placeholder="např. 27074358" autocomplete="off" inputmode="numeric" />
+            </label>
+            <button id="switchAres" class="btn ghost" type="button">Ověřit v ARES</button>
+            <label class="field grow">
+              <span class="field-label">Název firmy</span>
+              <input id="switchName" placeholder="název firmy" autocomplete="off" />
+            </label>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span class="field-label">DIČ</span>
+              <input id="switchDic" placeholder="např. CZ27074358" autocomplete="off" />
+            </label>
+            <label class="field grow">
+              <span class="field-label">Firemní e-mailové domény (čárkou)</span>
+              <input id="switchDomains" placeholder="např. firma.cz" autocomplete="off" />
+            </label>
+          </div>
+          <div class="row">
+            <label class="checkbox">
+              <input id="switchException" type="checkbox" />
+              <span>Nemám firemní doménu – žádám o výjimku (schválí superadmin, FR-06)</span>
+            </label>
+            <button id="switchToB2b" class="btn primary" type="button">Přejít na B2B</button>
+          </div>
+        </div>
+
+        <div id="accountTypeB2b" class="hidden">
+          <p class="small muted">
+            Chcete přejít na <strong>B2C</strong> (soukromá osoba, OSVČ, pronajímatel, spolek)?
+            Firemní údaje zůstávají, změní se jen tarif na odpovídající B2C.
+          </p>
+          <div class="row">
+            <button id="switchToB2c" class="btn" type="button">Přejít na B2C</button>
+          </div>
+        </div>
+
+        <p id="accountTypeStatus" class="small muted"></p>
+      </div>
+
+      <div class="card" id="backupCard">
+        <div class="card-head">
+          <span class="step">0b</span>
+          <div>
+            <h2>Záloha a obnova</h2>
+            <p>Všechna data firmy v jednom souboru – obnovit je můžete kdykoliv (FR-49)</p>
+          </div>
+        </div>
+
+        <h3 class="subhead">Stáhnout zálohu</h3>
+        <div class="row">
+          <label class="checkbox">
+            <input id="backupIncludeKeys" type="checkbox" />
+            <span>Přidat API klíče (jen otisky, ne tajemství)</span>
+          </label>
+          <label class="checkbox">
+            <input id="backupIncludeAudit" type="checkbox" />
+            <span>Přidat i auditní záznamy (soubor bude větší)</span>
+          </label>
+          <button id="backupDownload" class="btn primary" type="button">Stáhnout zálohu (JSON)</button>
+        </div>
+
+        <h3 class="subhead">Obnovit ze zálohy</h3>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Soubor se zálohou (.json)</span>
+            <input id="backupFile" type="file" accept="application/json,.json" />
+          </label>
+          <label class="field">
+            <span class="field-label">Režim</span>
+            <select id="backupMode">
+              <option value="merge">Doplnit (nic nepřepisovat)</option>
+              <option value="replace">Nahradit (smazat a vrátit ze zálohy)</option>
+            </select>
+          </label>
+          <label class="checkbox">
+            <input id="backupDryRun" type="checkbox" checked />
+            <span>Jen náhled (nic se nezmění)</span>
+          </label>
+          <button id="backupRestore" class="btn" type="button">Obnovit</button>
+        </div>
+
+        <p id="backupFileInfo" class="small muted">Vyberte soubor se zálohou (.json).</p>
+        <p id="backupStatus" class="small muted"></p>
+        <div id="backupReport"></div>
+      </div>
+
+      <div class="card" id="mfaCard">
+        <div class="card-head">
+          <span class="step">0c</span>
+          <div>
+            <h2>Zabezpečení – dvoufázové ověření</h2>
+            <p>Kód z ověřovací aplikace chrání správu firmy a data (FR-09)</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <span id="mfaLevel" class="pill">—</span>
+          <span class="muted small">stav přihlášení</span>
+        </div>
+
+        <p id="mfaStatus" class="small muted"></p>
+        <div id="mfaList"></div>
+
+        <div class="row">
+          <button id="mfaEnableBtn" class="btn primary" type="button">Zapnout 2FA</button>
+          <button id="mfaDisableBtn" class="btn ghost hidden" type="button">Vypnout 2FA</button>
+        </div>
+
+        <div id="mfaEnrollBox" class="hidden">
+          <p class="small muted">
+            Naskenujte QR kód v aplikaci (Google Authenticator, Microsoft Authenticator, Authy…),
+            nebo opište tajemství. Potom zadejte vygenerovaný kód.
+          </p>
+          <div class="row">
+            <div id="mfaQr"></div>
+            <div class="field grow">
+              <span class="field-label">Tajemství pro ruční zadání</span>
+              <code id="mfaSecret" class="code-block"></code>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field grow">
+              <span class="field-label">Kód z ověřovací aplikace</span>
+              <input id="mfaCode" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+            </label>
+            <button id="mfaConfirmBtn" class="btn" type="button">Dokončit zapnutí</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Členové týmu</h2>
+            <p id="teamInfo">—</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="teamTable">
+            <thead>
+              <tr>
+                <th>Jméno</th><th>E-mail</th><th>Role</th><th>Stav</th>
+                <th>Poslední přihlášení</th><th>Akce</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="teamEmpty" class="muted small hidden">Zatím žádní členové.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>Pozvat člena týmu</h2>
+            <p>Pozvánka odejde e-mailem; u B2B jen na firemní doménu (FR-05, FR-06)</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">E-mail</span>
+            <input id="inviteEmail" type="email" placeholder="jmeno@firma.cz" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Role</span>
+            <select id="inviteRole">
+              <option value="accountant">🏢 Účetní</option>
+              <option value="inventorist">📱 Inventarizátor</option>
+              <option value="owner">👑 Majitel</option>
+            </select>
+          </label>
+          <button id="btnInvite" class="btn primary" type="button">Poslat pozvánku</button>
+        </div>
+        <p id="inviteInfo" class="muted small">—</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Nevyřízené pozvánky</h2>
+            <p id="invitationsInfo">—</p>
+          </div>
+        </div>
+        <div id="invitationsList" class="err-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ ZÁLOŽKA ARCHIV (schválení a dokončené inventury) ============ -->
+    <section id="tab-klienti" class="panel">
+      <div class="card" id="partnerCard">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Klienti (partner režim)</h2>
+            <p>Správa více firem klientů z jednoho účtu – stav, objem a co potřebuje pozornost (FR-56)</p>
+          </div>
+        </div>
+
+        <p id="partnerStatus" class="small muted"></p>
+
+        <div id="partnerWrap">
+          <div class="kpi-grid">
+            <div class="kpi"><span class="kpi-value" id="partnerClients">0</span><span class="kpi-label">firem celkem</span></div>
+            <div class="kpi"><span class="kpi-value" id="partnerAttention">0</span><span class="kpi-label">potřebuje pozornost</span></div>
+            <div class="kpi"><span class="kpi-value" id="partnerWaiting">0</span><span class="kpi-label">čeká na schválení</span></div>
+            <div class="kpi"><span class="kpi-value" id="partnerRunning">0</span><span class="kpi-label">probíhá inventura</span></div>
+            <div class="kpi"><span class="kpi-value" id="partnerItems">0</span><span class="kpi-label">kusů celkem</span></div>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="field-label">Hledat (firma, IČO, tarif)</span>
+              <input id="partnerFilter" placeholder="např. škola nebo 12345679" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span class="field-label">Řadit</span>
+              <select id="partnerSort">
+                <option value="name">podle názvu</option>
+                <option value="attention">podle pozornosti</option>
+                <option value="items">podle objemu</option>
+                <option value="activity">podle aktivity</option>
+              </select>
+            </label>
+            <label class="checkbox">
+              <input id="partnerOnlyAttention" type="checkbox" />
+              <span>Jen co potřebuje pozornost</span>
+            </label>
+            <button id="partnerReload" class="btn ghost" type="button">Obnovit</button>
+          </div>
+
+          <div class="table-wrap">
+            <table id="partnerTable">
+              <thead>
+                <tr><th>Firma</th><th>Stav</th><th>Objem</th><th>Aktivita</th><th>Akce</th></tr>
+              </thead>
+              <tbody id="partnerBody"></tbody>
+            </table>
+          </div>
+
+          <p id="partnerInfo" class="small muted"></p>
+
+          <p class="small muted">
+            Novou firmu klienta založíte tlačítkem <strong>„+ Firma“</strong> v horní liště.
+            Vlastnictví pak předáte v záložce <strong>Tým</strong> (u konkrétního člena) – sám
+            zůstanete účetním a firma přestane zabírat váš limit profilů.
+          </p>
+        </div>
+      </div>
+
+    <!-- ==================== ZÁLOŽKA KLIENTI – PROVIZE ==================== -->
+    <section id="tab-provize" class="panel">
+      <div class="card" id="provizeCard">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Provize a vyúčtování</h2>
+            <p id="provizeInfo">—</p>
+          </div>
+        </div>
+
+        <p class="small muted">
+          Partnerský program dává <strong>15 % z prvního roku</strong> za každého přivedeného
+          klienta (12.4). Provize vzniká při založení předplatného klienta; tady ji uvidíte,
+          připravíte podklad vyúčtování a stáhnete doklad v PDF.
+        </p>
+
+        <div class="grid-2">
+          <div><h3 class="sub">Souhrn</h3><div id="provizeSummary" class="table-wrap">
+            <table><tbody id="provizeSummaryBody"></tbody></table>
+          </div></div>
+          <div><h3 class="sub">Program</h3><div class="table-wrap">
+            <table><tbody id="provizeProgramBody"></tbody></table>
+          </div></div>
+        </div>
+
+        <h3 class="sub">Provize</h3>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Stav</span>
+            <select id="provizeStatus">
+              <option value="">vše</option>
+              <option value="accrued">nevyúčtované</option>
+              <option value="invoiced">vyúčtované</option>
+              <option value="paid">vyplacené</option>
+            </select>
+          </label>
+          <button id="provizeReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="provizeTable">
+            <thead>
+              <tr><th>Klient</th><th>Období</th><th>Základ</th><th>Sazba</th><th>Provize</th><th>Stav</th></tr>
+            </thead>
+            <tbody id="provizeBody"></tbody>
+          </table>
+        </div>
+        <p id="provizeListInfo" class="small muted"></p>
+
+        <h3 class="sub">Vyúčtování</h3>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Období od</span>
+            <input id="provizeFrom" type="date" />
+          </label>
+          <label class="field">
+            <span class="field-label">Období do</span>
+            <input id="provizeTo" type="date" />
+          </label>
+          <button id="btnProvizePrepare" class="btn primary" type="button">Připravit podklad</button>
+        </div>
+
+        <p id="provizeStatementInfo" class="small muted">—</p>
+
+        <div class="table-wrap">
+          <table id="provizeStatementsTable">
+            <thead>
+              <tr><th>Doklad</th><th>Období</th><th>Položek</th><th>Částka</th><th>Stav</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="provizeStatementsBody"></tbody>
+          </table>
+        </div>
+
+        <p class="small muted">
+          Doklad (PDF) obsahuje položky, součet a údaje partnera. Vydání a potvrzení úhrady
+          provádí superadmin v záložce <strong>Platforma</strong> – aplikace neeviduje platby
+          klientů, proto je tato hranice záměrná.
+        </p>
+      </div>
+    </section>
+
+    </section>
+
+    <section id="tab-archiv" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Ke schválení</h2>
+            <p id="reviewInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnReviewReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <div class="table-wrap">
+          <table id="reviewTable">
+            <thead>
+              <tr><th>Inventura</th><th>Souhrn výstupu</th><th>Akce</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="reviewEmpty" class="muted small hidden">Žádná inventura nečeká na schválení.</p>
+      </div>
+
+      <div id="reviewDetail" class="card hidden">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2 id="reviewDetailTitle">Kontrola výstupu</h2>
+            <p id="reviewDetailMeta">—</p>
+          </div>
+        </div>
+        <p id="reviewDetailSummary" class="muted small">—</p>
+        <p id="reviewWarning" class="banner warn small"></p>
+
+        <h3 class="subhead">Rozdíly proti evidenci (FR-43)</h3>
+        <div id="reviewDiffWrap" class="table-wrap hidden">
+          <table id="reviewDiffTable">
+            <thead>
+              <tr><th>Kód</th><th>Název</th><th>Umístění</th><th>Stav</th><th>Poznámka</th></tr>
+            </thead>
+            <tbody id="reviewDiffBody"></tbody>
+          </table>
+        </div>
+        <p id="reviewDiffMore" class="muted small"></p>
+        <p id="reviewDiffEmpty" class="muted small hidden">Bez rozdílů – všechny kusy jsou vyhodnocené.</p>
+
+        <div class="row">
+          <button id="btnApprove" class="btn primary" type="button">Schválit inventarizaci</button>
+          <button id="btnReject" class="btn ghost" type="button">Vrátit k doplnění</button>
+        </div>
+        <p class="muted small">
+          Schválením se data uzamknou (FR-45) a inventura se zařadí do archivu (FR-46).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Archiv dokončených inventur</h2>
+            <p id="archiveInfo">—</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnArchiveReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <div class="table-wrap">
+          <table id="archiveTable">
+            <thead>
+              <tr><th>Inventura</th><th>Dokončeno</th><th>Souhrn</th><th>Akce</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="archiveEmpty" class="muted small hidden">Archiv je zatím prázdný.</p>
+      </div>
+
+      <div id="archiveDetail" class="card hidden">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2 id="archiveDetailTitle">Detail inventury</h2>
+            <p id="archiveDetailMeta">—</p>
+          </div>
+        </div>
+        <p id="archiveDetailSummary" class="muted small">—</p>
+
+        <h3 class="subhead">Rozdíly v době uzamčení</h3>
+        <div id="archiveDiffWrap" class="table-wrap hidden">
+          <table id="archiveDiffTable">
+            <thead>
+              <tr><th>Kód</th><th>Název</th><th>Umístění</th><th>Stav</th></tr>
+            </thead>
+            <tbody id="archiveDiffBody"></tbody>
+          </table>
+        </div>
+        <p id="archiveDiffMore" class="muted small"></p>
+        <p id="archiveDiffEmpty" class="muted small hidden">Bez rozdílů.</p>
+
+        <div class="row">
+          <button id="btnArchiveProtocol" class="btn primary" type="button">Stáhnout protokol PDF</button>
+        </div>
+        <p id="archiveDetailHint" class="muted small">—</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">5</span>
+          <div>
+            <h2>Export výsledku (CSV / XLSX)</h2>
+            <p id="exportInventory">Vyberte inventuru.</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Rozsah</span>
+            <select id="exportScope">
+              <option value="all">všechny kusy</option>
+              <option value="found">jen nalezené</option>
+              <option value="diff">jen rozdíly (nenalezené, přemístěné, přebytek)</option>
+              <option value="pending">jen nevyhodnocené</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Oddělovač CSV</span>
+            <select id="exportDelimiter">
+              <option value=";">středník (Excel CZ)</option>
+              <option value=",">čárka</option>
+            </select>
+          </label>
+          <label class="field grow">
+            <span class="field-label">Mapování sloupců (pro účetnictví)</span>
+            <select id="exportMapping"><option value="">výchozí názvy sloupců</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnExportCsv" class="btn primary" type="button">Stáhnout CSV</button>
+          <button id="btnExportXlsx" class="btn" type="button">Stáhnout XLSX</button>
+          <button id="btnExportsReload" class="btn ghost" type="button">Obnovit přehled</button>
+        </div>
+        <p id="exportInfo" class="muted small">Export obsahuje katalogová data i výsledek inventury
+          včetně způsobu ověření (FR-48).</p>
+
+        <h3 class="subhead">Export pro účetní systém (FR-54)</h3>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Systém</span>
+            <select id="integrationPreset">
+              <option value="">bez předvolby (vlastní názvy)</option>
+            </select>
+          </label>
+          <button id="btnIntegrationExport" class="btn" type="button">Exportovat pro systém</button>
+          <button id="btnPresetsReload" class="btn ghost" type="button">Obnovit předvolby</button>
+        </div>
+        <p id="integrationInfo" class="muted small">—</p>
+
+        <h3 class="subhead">Vygenerované exporty firmy</h3>
+        <p id="exportsInfo" class="muted small">—</p>
+        <div class="table-wrap">
+          <table id="exportsTable">
+            <thead><tr><th>Kdy</th><th>Formát</th><th>Inventura</th><th>Řádků</th><th>Kdo</th></tr></thead>
+            <tbody id="exportsBody"></tbody>
+          </table>
+        </div>
+        <p id="exportsEmpty" class="muted small hidden">Zatím žádný export.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="footMeta">—</span>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ REGISTRACE (B2B / B2C) a dokončení registrace (FR-01 … FR-06, FR-74, FR-75) ============ -->
+<dialog id="regDialog" class="dialog">
+  <form id="regForm" class="reg-form">
+    <h2 id="regTitle">Registrace</h2>
+    <p id="regSubtitle" class="muted small">
+      Účet je platný až po potvrzení e-mailem (FR-03). B2B firma potřebuje IČO, B2C stačí e-mail.
+    </p>
+
+    <div id="regTypeRow" class="row">
+      <label class="field radio">
+        <input type="radio" name="regType" value="b2b" checked />
+        <span>Firma (B2B) – s IČO a firemní doménou</span>
+      </label>
+      <label class="field radio">
+        <input type="radio" name="regType" value="b2c" />
+        <span>Soukromá osoba / OSVČ (B2C) – bez IČO</span>
+      </label>
+    </div>
+
+    <div class="row">
+      <label class="field grow">
+        <span class="field-label">E-mail</span>
+        <input id="regEmail" type="email" autocomplete="email" />
+      </label>
+      <label class="field grow" id="regPasswordField">
+        <span class="field-label">Heslo (min. 8 znaků)</span>
+        <input id="regPassword" type="password" autocomplete="new-password" />
+      </label>
+    </div>
+
+    <div id="regB2bFields">
+      <div class="row">
+        <label class="field">
+          <span class="field-label">IČO</span>
+          <input id="regIco" inputmode="numeric" placeholder="např. 27074358" autocomplete="off" />
+        </label>
+        <button id="btnAres" class="btn ghost" type="button">Ověřit v ARES</button>
+        <span id="aresInfo" class="muted small">—</span>
+      </div>
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">Název firmy</span>
+          <input id="regName" autocomplete="organization" />
+        </label>
+        <label class="field">
+          <span class="field-label">DIČ</span>
+          <input id="regDic" autocomplete="off" />
+        </label>
+      </div>
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">Ulice a číslo</span>
+          <input id="regAddress" autocomplete="street-address" />
+        </label>
+        <label class="field">
+          <span class="field-label">Město</span>
+          <input id="regCity" autocomplete="address-level2" />
+        </label>
+        <label class="field">
+          <span class="field-label">PSČ</span>
+          <input id="regZip" autocomplete="postal-code" />
+        </label>
+      </div>
+      <p id="regDomainInfo" class="muted small">—</p>
+      <label class="field checkbox">
+        <input id="regException" type="checkbox" />
+        <span>Žádám o výjimku pro B2B bez firemní e-mailové domény (schválí superadmin, FR-06)</span>
+      </label>
+    </div>
+
+    <div id="regB2cFields" class="hidden">
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">Jméno / název</span>
+          <input id="regB2cName" autocomplete="name" />
+        </label>
+        <label class="field">
+          <span class="field-label">IČO (nepovinné, u OSVČ)</span>
+          <input id="regB2cIco" inputmode="numeric" autocomplete="off" />
+        </label>
+      </div>
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">Ulice a číslo</span>
+          <input id="regB2cAddress" autocomplete="street-address" />
+        </label>
+        <label class="field">
+          <span class="field-label">Město</span>
+          <input id="regB2cCity" autocomplete="address-level2" />
+        </label>
+        <label class="field">
+          <span class="field-label">PSČ</span>
+          <input id="regB2cZip" autocomplete="postal-code" />
+        </label>
+      </div>
+    </div>
+
+    <label class="field">
+      <span class="field-label">Telefon (nepovinné)</span>
+      <input id="regPhone" autocomplete="tel" />
+    </label>
+
+    <p id="regError" class="login-error hidden"></p>
+    <p id="regNotice" class="login-note hidden"></p>
+
+    <div class="row right">
+      <button id="btnRegCancel" class="btn" type="button">Zavřít</button>
+      <button id="btnRegSubmit" class="btn primary" type="submit">Registrovat</button>
+    </div>
+  </form>
+</dialog>
+<!-- ================= POTVRZENÍ NEVRATNÉ AKCE (jednotný vzhled) ================= -->
+<dialog id="confirmDialog" class="dialog">
+  <form method="dialog">
+    <h2 id="confirmTitle">Potvrzení</h2>
+    <p id="confirmText" class="muted"></p>
+    <div class="row right">
+      <button class="btn" value="cancel" type="submit">Zrušit</button>
+      <button id="confirmOk" class="btn primary" value="ok" type="submit">Potvrdit</button>
+    </div>
+  </form>
+</dialog>
+<!-- ================= ZADÁNÍ TEXTU (např. komentář k vrácení, FR-44) ================= -->
+<dialog id="promptDialog" class="dialog">
+  <form method="dialog">
+    <h2 id="promptTitle">Zadání</h2>
+    <p id="promptText" class="muted"></p>
+    <label class="field">
+      <span class="field-label" id="promptLabel">Hodnota</span>
+      <textarea id="promptInput" rows="3"></textarea>
+    </label>
+    <p id="promptError" class="login-error hidden"></p>
+    <div class="row right">
+      <button class="btn" value="cancel" type="submit">Zrušit</button>
+      <button id="promptOk" class="btn primary" value="ok" type="submit">Potvrdit</button>
+    </div>
+  </form>
+</dialog>
+<!-- ================= NOVÉ HESLO (po odkazu pro obnovu, FR-07) ================= -->
+<dialog id="resetDialog" class="dialog">
+  <form id="resetForm">
+    <h2>Nové heslo</h2>
+    <p class="muted small">Zadejte nové heslo k účtu.</p>
+    <label class="field">
+      <span class="field-label">Nové heslo (min. 8 znaků)</span>
+      <input id="resetPassword" type="password" autocomplete="new-password" />
+    </label>
+    <p id="resetError" class="login-error hidden"></p>
+    <div class="row right">
+      <button id="btnResetSubmit" class="btn primary" type="submit">Uložit heslo</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

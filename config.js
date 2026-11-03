@@ -1,0 +1,29 @@
+/* QR-Čtečka – konfigurace aplikace
+   ---------------------------------------------------------------------------
+   1) Založte projekt v Supabase a spusťte migrace ze složky supabase/migrations.
+   2) V Supabase → Project Settings → API zkopírujte Project URL a anon klíč.
+   3) Vyplňte hodnoty níže – nebo (doporučeno pro vývoj) nechte tento soubor
+      prázdný a vytvořte app/config.local.js (je v .gitignore) s přepsáním
+      hodnot; postup viz README.md v kořeni repozitáře.
+
+   Dokud jsou hodnoty prázdné, běží aplikace v DEMO režimu – přihlášení se
+   neověřuje proti serveru a záložky jsou prázdné (kostra pro vývoj).
+   Anon klíč je veřejný z principu – přístup chrání RLS pravidla (viz specifikace,
+   kapitola 11.9). */
+'use strict';
+
+window.QR_CONFIG = {
+  SUPABASE_URL: '',      // např. 'https://xyzcompany.supabase.co'
+  SUPABASE_ANON_KEY: '', // publishable / anon klíč
+  APP_VERSION: '0.1.0'
+};
+
+// Odvozená hodnota – needitujte. Je definovaná jako getter, takže se vždy počítá
+// z aktuálních hodnot – i když je přepíše app/config.local.js (načítá se až za
+// tímto souborem a zůstává mimo git).
+Object.defineProperty(window.QR_CONFIG, 'CLOUD', {
+  get: function () {
+    return Boolean(this.SUPABASE_URL && this.SUPABASE_ANON_KEY);
+  },
+  enumerable: true
+});
