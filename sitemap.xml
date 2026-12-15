@@ -2,22 +2,22 @@
 <urlset xmlns="http://www.w3.org/1999/xhtml/sitemap"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://inventura.online/</loc>
+    <loc>https://evidujmajetek.cz/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://inventura.online/legal/obchodni-podminky.html</loc>
+    <loc>https://evidujmajetek.cz/legal/obchodni-podminky.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://inventura.online/legal/ochrana-osobnich-udaju.html</loc>
+    <loc>https://evidujmajetek.cz/legal/ochrana-osobnich-udaju.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://inventura.online/legal/cookies.html</loc>
+    <loc>https://evidujmajetek.cz/legal/cookies.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

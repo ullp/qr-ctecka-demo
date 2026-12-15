@@ -138,10 +138,42 @@ img { max-width: 100%; }
 .step-num { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #34d399; color: #06251a;
   display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
 
+.landing a.btn { text-decoration: none; }
+.hero .eyebrow { color: #8be3bd; }
+.hero-copy h1 { text-wrap: balance; }
+
+/* značka: štítek s fajfkou */
+.logo-mark { width: 100%; height: 100%; display: block; }
+.logo-mark .tag { fill: #fff; }
+.logo-mark .hole { fill: var(--brand); }
+.logo-mark .tick { fill: none; stroke: var(--brand); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ukázka přehledu v úvodu */
+.hero-note { margin: 0; color: #93a4c4; font-size: .88rem; max-width: 46ch; }
+.demo-card .hero-card-head { justify-content: space-between; color: #eaf1ff; font-size: .95rem; }
+.demo-tag { color: #9fb2d4; font-size: .78rem; }
+.demo-list { list-style: none; margin: 0; padding: 0; }
+.demo-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.demo-list li + li { border-top: 1px solid rgba(255,255,255,.08); }
+.demo-list li > div { flex: 1 1 auto; min-width: 0; }
+.demo-list .info-icon { flex: 0 0 auto; }
+.demo-list b { display: block; font-size: .95rem; }
+.demo-list small { color: #9fb2d4; font-size: .82rem; }
+.demo-state { flex: 0 0 auto; font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.demo-state.late { background: #fee2e2; color: #991b1b; }
+.demo-state.soon { background: #fef3c7; color: #92400e; }
+.demo-state.ok { background: #dcfce7; color: #166534; }
+
+/* kroky bez fotek */
+.steps-plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; }
+.step-plain { display: flex; gap: 14px; align-items: flex-start; }
+.step-plain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.step-plain p { margin: 0; color: #56657f; font-size: .93rem; }
+
 /* sekce */
 .landing-section { max-width: 1120px; margin: 0 auto; padding: 62px 20px; }
 .landing-section.alt { background: #f5f7fb; max-width: none; }
-.landing-section.alt > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
+.landing-section.alt > * { max-width: 1080px; margin-left: auto; margin-right: auto; }
 .landing-section h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin: 0 0 8px; }
 .section-lead { color: #5b6b85; max-width: 62ch; margin: 0 0 26px; }
 .cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }

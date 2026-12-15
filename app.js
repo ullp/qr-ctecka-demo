@@ -61,7 +61,7 @@
     var modes = document.querySelectorAll('[data-mode-label]');
     var notice = $('#demoNotice');
     var html = cfg.CLOUD
-      ? 'Aplikace nejen pro účetní od ' +
+      ? 'Aplikace od ' +
         '<a href="https://www.iqhelp.cz" target="_blank" rel="noopener noreferrer">IQ Help</a>'
       : 'DEMO režim – Supabase není nakonfigurováno';
 
@@ -497,7 +497,7 @@
     $('#userRole').textContent = ROLE_LABEL[profile.role] || profile.role || '—';
     $('#companyName').textContent = profile.company || '—';
     $('#planBadge').textContent = planBadgeText(profile);
-    $('#footMeta').textContent = 'Inventura online v' + (cfg.APP_VERSION || '0.0.0');
+    $('#footMeta').textContent = 'Eviduj majetek v' + (cfg.APP_VERSION || '0.0.0');
 
     renderCompanySwitch(profile);
 
@@ -1292,7 +1292,7 @@
           wrap.appendChild(table);
         });
       }
-      document.title = LEGAL_TITLES[key] + ' – Inventura online';
+      document.title = LEGAL_TITLES[key] + ' – Eviduj majetek';
     } catch (error) {
       if (box) {
         box.innerHTML = '<p class="muted">Dokument se nepodařilo načíst (' +

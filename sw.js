@@ -13,7 +13,7 @@
    POZOR: service worker vyžaduje HTTPS nebo localhost. */
 'use strict';
 
-const VERSION = 'qr-ctecka-v29';
+const VERSION = 'qr-ctecka-v30';
 const SHELL = [
   './',
   'index.html',

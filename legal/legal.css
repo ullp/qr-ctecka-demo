@@ -134,3 +134,9 @@ button.link {
 }
 .cookie-btn.primary:hover { filter: brightness(1.06); }
 
+
+/* značka: štítek s fajfkou (stejná jako ve styles.css) */
+.logo-mark { width: 100%; height: 100%; display: block; }
+.logo-mark .tag { fill: #fff; }
+.logo-mark .hole { fill: #4f46e5; }
+.logo-mark .tick { fill: none; stroke: #4f46e5; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }

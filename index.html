@@ -3,33 +3,33 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Inventura online – QR inventura majetku pro účetní a účetní firmy</title>
-<meta name="description" content="Webová aplikace pro inventuru majetku: import seznamu z Excelu, QR štítky na A4, skupinový QR a skenování mobilem bez instalace. Vhodné pro účetní, účetní firmy i OSVČ. Začněte zdarma." />
-<meta name="keywords" content="inventura majetku, QR inventura, inventarizace majetku, evidence majetku, účetní software, inventura pro účetní, QR štítky, skenování majetku mobilem" />
+<title>Eviduj majetek – evidence nářadí a vozidel, zápůjčky a revize</title>
+<meta name="description" content="Evidence nářadí, strojů a vozidel pro malé firmy. Kdo má co půjčené, kdy propadne revize nebo STK. Stačí mobil a QR štítky z běžné tiskárny." />
+<meta name="keywords" content="evidence majetku, evidence nářadí, zápůjčky nářadí, hlídání revizí, hlídání STK, QR štítky na majetek, inventura majetku" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <meta name="author" content="IQ Datel Systems s.r.o." />
-<link rel="canonical" href="https://inventura.online/" />
+<link rel="canonical" href="https://evidujmajetek.cz/" />
 <meta name="theme-color" content="#0b1220" />
 
 <!-- Veřejné demo: Google tag (GA4) je zapnutý jen na produkčním webu. -->
 
 <!-- Open Graph (Facebook, LinkedIn, …) -->
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Inventura online" />
+<meta property="og:site_name" content="Eviduj majetek" />
 <meta property="og:locale" content="cs_CZ" />
-<meta property="og:url" content="https://inventura.online/" />
-<meta property="og:title" content="Inventura online – QR inventura majetku pro účetní a účetní firmy" />
-<meta property="og:description" content="Import seznamu, QR štítky na A4 a inventura mobilem bez instalace. Pro účetní, účetní firmy i OSVČ. Začněte zdarma." />
-<meta property="og:image" content="https://inventura.online/og-image.png" />
+<meta property="og:url" content="https://evidujmajetek.cz/" />
+<meta property="og:title" content="Eviduj majetek – evidence nářadí a vozidel, zápůjčky a revize" />
+<meta property="og:description" content="Kdo má co půjčené a kdy propadne revize nebo STK. Evidence majetku v mobilu s QR štítky." />
+<meta property="og:image" content="https://evidujmajetek.cz/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Inventura online – QR inventura majetku" />
+<meta property="og:image:alt" content="Eviduj majetek – evidence nářadí a vozidel" />
 
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Inventura online – QR inventura majetku" />
-<meta name="twitter:description" content="Import seznamu, QR štítky na A4 a inventura mobilem bez instalace. Pro účetní, účetní firmy i OSVČ." />
-<meta name="twitter:image" content="https://inventura.online/og-image.png" />
+<meta name="twitter:title" content="Eviduj majetek – evidence nářadí a vozidel" />
+<meta name="twitter:description" content="Kdo má co půjčené a kdy propadne revize nebo STK. Evidence majetku v mobilu s QR štítky." />
+<meta name="twitter:image" content="https://evidujmajetek.cz/og-image.png" />
 
 <!-- Strukturovaná data (SEO) -->
 <script type="application/ld+json">
@@ -38,9 +38,9 @@
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://inventura.online/#organizace",
+      "@id": "https://evidujmajetek.cz/#organizace",
       "name": "IQ Datel Systems s.r.o.",
-      "url": "https://inventura.online/",
+      "url": "https://evidujmajetek.cz/",
       "email": "info@inventura.online",
       "address": {
         "@type": "PostalAddress",
@@ -53,22 +53,25 @@
     },
     {
       "@type": "WebSite",
-      "@id": "https://inventura.online/#web",
-      "url": "https://inventura.online/",
-      "name": "Inventura online",
+      "@id": "https://evidujmajetek.cz/#web",
+      "url": "https://evidujmajetek.cz/",
+      "name": "Eviduj majetek",
       "inLanguage": "cs",
-      "publisher": { "@id": "https://inventura.online/#organizace" }
+      "publisher": { "@id": "https://evidujmajetek.cz/#organizace" }
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://inventura.online/#aplikace",
-      "name": "Inventura online",
+      "@id": "https://evidujmajetek.cz/#aplikace",
+      "name": "Eviduj majetek",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web (prohlížeč)",
-      "url": "https://inventura.online/",
+      "url": "https://evidujmajetek.cz/",
       "inLanguage": "cs",
-      "description": "Webová aplikace pro inventuru majetku: import seznamu, QR štítky na A4, skupinový QR a skenování mobilem bez instalace.",
+      "description": "Webová aplikace pro evidenci nářadí, strojů a vozidel: zápůjčky s podpisem, hlídání revizí a STK, QR štítky a inventura mobilem.",
       "featureList": [
+        "Evidence nářadí, strojů a vozidel",
+        "Zápůjčky s podpisem a předávacím protokolem",
+        "Hlídání revizí, STK a školení",
         "Import seznamu majetku (CSV/XLSX)",
         "Tisk QR štítků na A4",
         "Skupinový QR kód pro celou místnost",
@@ -76,21 +79,21 @@
         "Schvalování a PDF protokol",
         "Export do Excelu a veřejné API"
       ],
-      "publisher": { "@id": "https://inventura.online/#organizace" },
+      "publisher": { "@id": "https://evidujmajetek.cz/#organizace" },
       "offers": {
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "CZK",
         "description": "Tarif zdarma (do 10 kusů majetku)",
-        "url": "https://inventura.online/#cenik"
+        "url": "https://evidujmajetek.cz/#cenik"
       }
     }
   ]
 }
 </script>
 
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%2334d399' text-anchor='middle'%3EQR%3C/text%3E%3C/svg%3E" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%2334d399' text-anchor='middle'%3EQR%3C/text%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M15 19a5 5 0 0 1 5-5h15a5 5 0 0 1 3.6 1.5l11.8 11.9a5 5 0 0 1 0 7.1L35.5 49.4a5 5 0 0 1-7.1 0L16.5 37.6A5 5 0 0 1 15 34z' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%234f46e5'/%3E%3Cpath d='m25.5 33 5.5 5.5 10-10.5' fill='none' stroke='%234f46e5' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M15 19a5 5 0 0 1 5-5h15a5 5 0 0 1 3.6 1.5l11.8 11.9a5 5 0 0 1 0 7.1L35.5 49.4a5 5 0 0 1-7.1 0L16.5 37.6A5 5 0 0 1 15 34z' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%234f46e5'/%3E%3Cpath d='m25.5 33 5.5 5.5 10-10.5' fill='none' stroke='%234f46e5' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
 <script src="config.js"></script>
 <!-- Veřejné demo: hodnoty Supabase jsou přímo v config.js (config.local.js se nepoužívá). -->
@@ -140,7 +143,7 @@
 <body>
 
 <noscript>
-  <div class="noscript">Inventura online potřebuje JavaScript. Povolte ho prosím v prohlížeči.</div>
+  <div class="noscript">Eviduj majetek potřebuje JavaScript. Povolte ho prosím v prohlížeči.</div>
 </noscript>
 
 <!-- ========================= BUSINESS WEB (ÚVOD) ========================= -->
@@ -156,6 +159,16 @@
       <rect x="14" y="3" width="7" height="7" rx="1.6"/>
       <rect x="3" y="14" width="7" height="7" rx="1.6"/>
       <path d="M14 14h2.6v2.6H14zM19.4 14v2.4M14 19.4h2.6M19.4 19.4h.6"/>
+    </symbol>
+    <symbol id="ico-tool" viewBox="0 0 24 24">
+      <path d="M14.7 6.3a4.2 4.2 0 0 1 5-1l-2.7 2.7.4 2.1 2.1.4 1.3-1.3a4.2 4.2 0 0 1-5.6 4.6l-7 7a2 2 0 0 1-2.9-2.9l7-7a4.2 4.2 0 0 1 2.4-4.6z"/>
+    </symbol>
+    <symbol id="ico-car" viewBox="0 0 24 24">
+      <path d="M3.5 16.5v-3.8l2-5a1.8 1.8 0 0 1 1.7-1.2h9.6a1.8 1.8 0 0 1 1.7 1.2l2 5v3.8zM3.8 12h16.4"/>
+      <circle cx="7.5" cy="16.8" r="1.8"/><circle cx="16.5" cy="16.8" r="1.8"/>
+    </symbol>
+    <symbol id="ico-sign" viewBox="0 0 24 24">
+      <path d="m14.5 5 4.5 4.5L9.5 19 4.5 20l1-5zM13 21h7"/>
     </symbol>
     <symbol id="ico-scan" viewBox="0 0 24 24">
       <path d="M3 8.5V6a2.5 2.5 0 0 1 2.5-2.5H8M16 3.5h2.5A2.5 2.5 0 0 1 21 6v2.5M21 15.5V18a2.5 2.5 0 0 1-2.5 2.5H16M8 20.5H5.5A2.5 2.5 0 0 1 3 18v-2.5"/>
@@ -204,10 +217,10 @@
   <header class="landing-nav">
     <div class="landing-nav-inner">
       <a class="landing-brand" href="#uvod">
-        <span class="logo">QR</span>
+        <span class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="tag" d="M15 19a5 5 0 0 1 5-5h15a5 5 0 0 1 3.6 1.5l11.8 11.9a5 5 0 0 1 0 7.1L35.5 49.4a5 5 0 0 1-7.1 0L16.5 37.6A5 5 0 0 1 15 34z"/><circle class="hole" cx="23" cy="22" r="3"/><path class="tick" d="m25.5 33 5.5 5.5 10-10.5"/></svg></span>
         <span class="landing-brand-text">
-          <b>Inventura online</b>
-          <small>inventura majetku</small>
+          <b>Eviduj majetek</b>
+          <small>nářadí, vozidla, revize</small>
         </span>
       </a>
 
@@ -228,194 +241,133 @@
   <section class="hero" id="uvod">
     <div class="hero-inner">
       <div class="hero-copy">
-        <span class="eyebrow">Pro účetní a účetní firmy</span>
-        <h1>Inventura majetku klientů hotová za jedno odpoledne</h1>
+        <span class="eyebrow">Pro stavební firmy, servisy a řemesla</span>
+        <h1>Kdo má vrtačku a kdy končí STK?</h1>
         <p class="hero-lead">
-          Nahrajte seznam majetku, vytiskněte QR štítky na běžné A4 archy a v terénu
-          ověřte celou místnost jedním skenem z mobilu. Bez instalace, bez hardwaru
-          a bez ručního přepisování do Excelu.
+          Mějte nářadí, stroje a vozidla v jednom přehledu. Zapíšete, kdo si co
+          odnesl, a na blížící se revize a STK vás upozorníme e‑mailem.
         </p>
 
         <div class="hero-cta">
           <a class="btn primary big" href="#registrace">Založit účet</a>
           <a class="btn ghost big" href="#cenik">Zobrazit ceník</a>
         </div>
-
-        <ul class="hero-points">
-          <li><b>Skupinový QR</b><span>jeden sken ověří celou místnost</span></li>
-          <li><b>Více firem pod jedním účtem</b><span>ideální pro účetní kancelář</span></li>
-          <li><b>Export do Excelu i PDF protokol</b><span>podklad pro audit a převzetí</span></li>
-        </ul>
+        <p class="hero-note">Evidenci a inventuru do 10 kusů máte zdarma. Zápůjčky a revize
+          jsou od tarifu Malá organizace.</p>
       </div>
 
-      <div class="hero-card">
-        <div class="hero-card-head">
-          <span class="dot"></span>
-          <span data-mode-label>Kontroluji konfiguraci…</span>
-        </div>
-        <ol class="hero-steps">
-          <li><span class="step-num">1</span><div><b>Import seznamu</b><small>CSV/XLSX nebo ruční zadání</small></div></li>
-          <li><span class="step-num">2</span><div><b>Tisk QR štítků</b><small>skupiny i jednotlivé kusy</small></div></li>
-          <li><span class="step-num">3</span><div><b>Inventura mobilem</b><small>skenování kamerou v terénu</small></div></li>
-          <li><span class="step-num">4</span><div><b>Schválení a export</b><small>protokol, Excel, archiv</small></div></li>
-        </ol>
+      <div class="hero-card demo-card" aria-label="Ukázka přehledu termínů">
+        <div class="hero-card-head"><b>Co je potřeba řešit</b><span class="demo-tag">Ukázka</span></div>
+        <ul class="demo-list">
+          <li><span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-tool"/></svg></span>
+            <div><b>Aku vrtačka Bosch</b><small>půjčil si Petr Dvořák</small></div>
+            <span class="demo-state late">4 dny po termínu</span></li>
+          <li><span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-shield"/></svg></span>
+            <div><b>Hasicí přístroj, dílna</b><small>roční kontrola</small></div>
+            <span class="demo-state soon">za 5 dní</span></li>
+          <li><span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-car"/></svg></span>
+            <div><b>Škoda Octavia Combi</b><small>STK</small></div>
+            <span class="demo-state soon">za 25 dní</span></li>
+          <li><span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-user"/></svg></span>
+            <div><b>Školení BOZP</b><small>celá firma</small></div>
+            <span class="demo-state ok">v pořádku</span></li>
+        </ul>
       </div>
     </div>
   </section>
 
   <section class="landing-section alt" id="funkce">
-    <h2>Co všechno umí</h2>
-    <p class="section-lead">Vše, co při inventuře majetku potřebujete – na jednom místě.</p>
+    <h2>Co budete mít pod kontrolou</h2>
+    <p class="section-lead">Jeden QR štítek na kusu nářadí stačí na celý rok. Naskenujete ho mobilem a vidíte, kdo kus má a kdy ho čeká kontrola.</p>
     <div class="cards-4">
       <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-import"/></svg></span>
-        <h3>Import seznamu</h3>
-        <p>CSV/XLSX nebo ruční zadání, kontrola duplicit a entit.</p>
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-sign"/></svg></span>
+        <h3>Zápůjčky s podpisem</h3>
+        <p>Kdo si co vzal a kdy to má vrátit. Podepíše se prstem na mobilu a předávací protokol máte v PDF.</p>
       </article>
       <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-qr"/></svg></span>
-        <h3>QR štítky na A4</h3>
-        <p>Katalogové i skupinové štítky na běžné archy A4.</p>
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-check"/></svg></span>
+        <h3>Revize a kontroly</h3>
+        <p>Elektrorevize nářadí, hasicí přístroje i školení BOZP. U každé kontroly zůstane historie.</p>
       </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-car"/></svg></span>
+        <h3>Vozidla a STK</h3>
+        <p>Auta, dodávky i přívěsy mají svou kartu a termín technické kontroly.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-bell"/></svg></span>
+        <h3>Upozornění e-mailem</h3>
+        <p>Přijde před termínem a pak každý týden, dokud není hotovo.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section" id="dalsi-funkce">
+    <h2>A k tomu inventura</h2>
+    <p class="section-lead">Když přijde konec roku, majetek už máte v aplikaci. Stačí ho projít s mobilem.</p>
+    <div class="cards-4">
       <article class="info-card">
         <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-scan"/></svg></span>
         <h3>Inventura mobilem</h3>
-        <p>Skenování kamerou bez instalace, funguje i offline.</p>
+        <p>Kusy skenujete kamerou. Jeden skupinový kód ověří celou místnost.</p>
       </article>
       <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-check"/></svg></span>
-        <h3>Schválení a kontrola</h3>
-        <p>Přehled rozdílů a schválení výsledku účetní či majitelem.</p>
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-qr"/></svg></span>
+        <h3>Štítky z vaší tiskárny</h3>
+        <p>QR štítky vytisknete na běžné archy A4.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-import"/></svg></span>
+        <h3>Import z Excelu</h3>
+        <p>Seznam nahrajete z CSV nebo XLSX, nemusíte ho přepisovat.</p>
       </article>
       <article class="info-card">
         <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-export"/></svg></span>
-        <h3>Exporty a protokol</h3>
-        <p>Excel, PDF protokol, JSON záloha a veřejné API.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-company"/></svg></span>
-        <h3>Více firem a tým</h3>
-        <p>Jeden účet pro více klientů, role a pozvánky do týmu.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-shield"/></svg></span>
-        <h3>Bezpečnost a audit</h3>
-        <p>Data v EU, 2FA, ochrana proti robotům a audit změn.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-bell"/></svg></span>
-        <h3>Hlídání termínů</h3>
-        <p>E-mailová oznámení na inventuru, schválení i chybějící kusy.</p>
+        <h3>Podklady pro účetní</h3>
+        <p>Rozdíly ke schválení, export do Excelu a protokol v PDF podle tarifu.</p>
       </article>
     </div>
   </section>
 
-  <section class="landing-section" id="sprava-majetku">
-    <h2>Majetek pod kontrolou celý rok</h2>
-    <p class="section-lead">Inventurou to nekončí. Stejný QR štítek poslouží i pro zápůjčky a revize – od tarifu Malá organizace.</p>
-    <div class="cards-4">
-      <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-qr"/></svg></span>
-        <h3>Karta majetku</h3>
-        <p>Kusy z inventury převezmete jedním kliknutím. Karta drží fotky, hodnotu, umístění i historii.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-company"/></svg></span>
-        <h3>Zápůjčky s podpisem</h3>
-        <p>Kdo má jaký notebook nebo nářadí. Podpis na mobilu a předávací protokol v PDF.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-check"/></svg></span>
-        <h3>Revize a povinnosti</h3>
-        <p>Elektrorevize, STK, hasicí přístroje i školení BOZP s historií a uloženými zprávami.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-bell"/></svg></span>
-        <h3>Upozornění včas</h3>
-        <p>Souhrnný e-mail, než termín vyprší, a připomenutí, dokud není splněno.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="landing-section" id="jak-to-funguje">
-    <h2>Jak to funguje</h2>
-    <p class="section-lead">Od seznamu k podepsanému protokolu ve čtyřech krocích.</p>
-    <div class="steps-row">
-      <article class="step-box">
-        <div class="step-photo">
-          <img src="img/dokumenty.jpg" alt="Příprava seznamu majetku" loading="lazy" />
-          <span class="step-badge">1</span>
-        </div>
-        <h3>Připravte seznam</h3>
-        <p>Import z Excelu nebo ruční zadání. Rozdělte majetek do entit a skupin.</p>
-      </article>
-      <article class="step-box">
-        <div class="step-photo">
-          <img src="img/majetek.jpg" alt="Označování majetku QR štítky" loading="lazy" />
-          <span class="step-badge">2</span>
-        </div>
-        <h3>Vytiskněte štítky</h3>
-        <p>QR štítky na A4 archy. Skupinový kód stačí jeden na místnost.</p>
-      </article>
-      <article class="step-box">
-        <div class="step-photo">
-          <img src="img/inventura.jpg" alt="Inventura v terénu" loading="lazy" />
-          <span class="step-badge">3</span>
-        </div>
-        <h3>Projděte terén</h3>
-        <p>Mobil nebo tablet, skenování kamerou. Funguje i offline.</p>
-      </article>
-      <article class="step-box">
-        <div class="step-photo">
-          <img src="img/reporty.jpg" alt="Schválení a export výsledků" loading="lazy" />
-          <span class="step-badge">4</span>
-        </div>
-        <h3>Schvalte a vyexportujte</h3>
-        <p>Kontrola rozdílů, schválení, PDF protokol a Excel pro účetnictví.</p>
-      </article>
+  <section class="landing-section alt" id="jak-to-funguje">
+    <h2>Jak začít</h2>
+    <p class="section-lead">Nemusíte zapsat všechno naráz. Začněte věcmi, které se nejčastěji ztrácejí.</p>
+    <div class="steps-plain">
+      <article class="step-plain"><span class="step-num">1</span><div><h3>Zapište majetek</h3><p>Ručně, nebo nahrajte seznam z Excelu. Ke kartě můžete přidat fotku.</p></div></article>
+      <article class="step-plain"><span class="step-num">2</span><div><h3>Nalepte štítky</h3><p>Vytisknete je na A4 a nalepíte na nářadí, stroje i do aut.</p></div></article>
+      <article class="step-plain"><span class="step-num">3</span><div><h3>Půjčujte přes mobil</h3><p>Naskenujete štítek, vyberete člověka a necháte ho podepsat.</p></div></article>
     </div>
   </section>
 
   <section class="landing-section" id="pro-koho">
-    <h2>Postavené pro práci s majetkem klientů</h2>
-    <p class="section-lead">Ať inventuru děláte pro klienta, nebo pro vlastní firmu.</p>
+    <h2>Pro koho to je</h2>
+    <p class="section-lead">Pro firmy, kde nářadí a auta střídají ruce.</p>
     <div class="cards-3">
-      <article class="info-card photo-card">
-        <div class="info-photo"><img src="img/tym.jpg" alt="Účetní tým při společné práci" loading="lazy" /></div>
-        <div class="info-body">
-          <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-receipt"/></svg></span>
-          <h3>Účetní firmy a poradci</h3>
-          <p>Správa majetku více klientů pod jedním účtem, přehled zakázek, archiv dokončených
-             inventur a exporty pro účetnictví i audit.</p>
-        </div>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-tool"/></svg></span>
+        <h3>Stavby a řemesla</h3>
+        <p>Nářadí putuje mezi dílnou, auty a stavbami. Vždy víte, u koho je.</p>
       </article>
-      <article class="info-card photo-card">
-        <div class="info-photo"><img src="img/ucetni.jpg" alt="Účetní s kalkulačkou a notebookem" loading="lazy" /></div>
-        <div class="info-body">
-          <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-company"/></svg></span>
-          <h3>Interní účetní a správci majetku</h3>
-          <p>Rychlá inventura budov, dílen a skladů. Role pro účetní i inventarizátory,
-             schvalování výsledků a dohledatelný audit změn.</p>
-        </div>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-car"/></svg></span>
+        <h3>Servisy a technici v terénu</h3>
+        <p>Každý technik má přiřazenou výbavu a vozidlo, včetně termínů kontrol.</p>
       </article>
-      <article class="info-card photo-card">
-        <div class="info-photo"><img src="img/prace.jpg" alt="Práce na notebooku" loading="lazy" /></div>
-        <div class="info-body">
-          <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-user"/></svg></span>
-          <h3>OSVČ a menší firmy</h3>
-          <p>Začněte zdarma do 10 kusů majetku. Bez instalace, bez školení –
-             stačí mobil a tiskárna na štítky.</p>
-        </div>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-company"/></svg></span>
+        <h3>Školy, obce a správci budov</h3>
+        <p>Hasicí přístroje, elektrospotřebiče i půjčené notebooky v jednom seznamu.</p>
       </article>
     </div>
   </section>
 
-  <section class="photo-band" aria-label="Inventura v praxi">
+  <section class="photo-band" aria-label="Pro účetní firmy">
     <img src="img/spoluprace.jpg" alt="Tým účetní firmy při plánování inventury" loading="lazy" />
     <div class="photo-band-inner">
       <span class="eyebrow">Pro účetní firmy a poradce</span>
-      <h2>Zvládněte inventury všech klientů v jedné sezóně</h2>
-      <p>Jeden účet, více firem podle tarifu a přehled o tom, co je hotové a co ještě čeká.</p>
+      <h2>Děláte inventury pro klienty?</h2>
+      <p>Pod jedním účtem vedete více firem podle tarifu a vidíte, která inventura je hotová a která ještě čeká.</p>
       <a class="btn primary big" href="#registrace">Založit účet</a>
     </div>
   </section>
@@ -424,12 +376,12 @@
     <h2>Ceník</h2>
     <p class="section-lead">
       Začněte zdarma a plaťte až ve chvíli, kdy vám aplikace šetří čas.
-      Ceny jsou bez DPH a tarif můžete kdykoli změnit.
+      Nejsme plátci DPH, uvedené ceny jsou konečné. Tarif můžete kdykoli změnit.
     </p>
 
     <div class="price-tabs-row">
       <div class="price-tabs" role="tablist" aria-label="Typ tarifu">
-        <button type="button" class="price-tab active" data-price-tab="b2b" role="tab">Firmy a účetní (B2B)</button>
+        <button type="button" class="price-tab active" data-price-tab="b2b" role="tab">Firmy (B2B)</button>
         <button type="button" class="price-tab" data-price-tab="b2c" role="tab">Jednotlivci a OSVČ (B2C)</button>
       </div>
     </div>
@@ -439,8 +391,8 @@
     </div>
 
     <p class="price-note">
-      Všechny tarify zahrnují QR štítky, mobilní inventuru, exporty i PDF protokol.
-      Vyšší tarify přidávají zápůjčky a revize, více firem, tým, API a delší archivaci.
+      QR štítky a inventura mobilem jsou v každém tarifu. Zápůjčky, revize a PDF protokol
+      jsou od tarifu Malá organizace, více firem a API od tarifu Střední organizace.
     </p>
 
     <div class="service-card" id="sluzba">
@@ -511,7 +463,7 @@
       <label class="field">
         <span class="field-label">Mám zájem o</span>
         <select id="reqService">
-          <option value="software">Software – budu inventarizovat sám (samoobslužně)</option>
+          <option value="software">Aplikace – budu ji používat sám</option>
           <option value="onsite">Inventura na klíč – provedete ji vy (individuální cena)</option>
           <option value="both">Obě varianty – poraďte mi, co se hodí</option>
         </select>
@@ -552,7 +504,7 @@
 
       <label class="field">
         <span class="field-label">Poznámka (nepovinné)</span>
-        <textarea id="reqMessage" rows="3" placeholder="Kolik majetku budete inventarizovat? Kolik firem (klientů) plánujete?"></textarea>
+        <textarea id="reqMessage" rows="3" placeholder="Co potřebujete evidovat a kolik toho zhruba je?"></textarea>
       </label>
 
       <p id="reqError" class="login-error hidden"></p>
@@ -585,7 +537,7 @@
         <label class="field">
           <span class="field-label">Mám zájem o</span>
           <select id="contactService">
-            <option value="software">Software (samoobslužná inventura)</option>
+            <option value="software">Aplikace Eviduj majetek</option>
             <option value="onsite">Inventura na klíč (provede ji váš tým)</option>
             <option value="support">Podpora / jiný dotaz</option>
           </select>
@@ -603,10 +555,10 @@
       </form>
 
       <aside class="contact-aside">
-        <h3>Inventura online</h3>
+        <h3>Eviduj majetek</h3>
         <ul class="contact-list">
           <li><span aria-hidden="true">✉️</span> <a href="mailto:info@inventura.online">info@inventura.online</a></li>
-          <li><span aria-hidden="true">🌐</span> <a href="https://inventura.online">inventura.online</a></li>
+          <li><span aria-hidden="true">🌐</span> <a href="https://evidujmajetek.cz">evidujmajetek.cz</a></li>
           <li><span aria-hidden="true">🏢</span> IQ Datel Systems s.r.o., IČO 21342377<br />
             <span class="muted small">Pražská 1622/61, Čáslav-Nové Město, 286 01 Čáslav</span></li>
         </ul>
@@ -618,9 +570,9 @@
   <footer class="landing-foot">
     <div class="landing-foot-inner">
       <div>
-        <span class="logo">QR</span>
-        <b>Inventura online</b>
-        <p class="muted small">Aplikace nejen pro účetní od <a href="https://www.iqhelp.cz" target="_blank" rel="noopener noreferrer">IQ Help</a></p>
+        <span class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="tag" d="M15 19a5 5 0 0 1 5-5h15a5 5 0 0 1 3.6 1.5l11.8 11.9a5 5 0 0 1 0 7.1L35.5 49.4a5 5 0 0 1-7.1 0L16.5 37.6A5 5 0 0 1 15 34z"/><circle class="hole" cx="23" cy="22" r="3"/><path class="tick" d="m25.5 33 5.5 5.5 10-10.5"/></svg></span>
+        <b>Eviduj majetek</b>
+        <p class="muted small">Aplikace od <a href="https://www.iqhelp.cz" target="_blank" rel="noopener noreferrer">IQ Help</a></p>
       </div>
       <nav class="foot-nav" aria-label="Odkazy v patičce">
         <a href="#funkce">Funkce</a>
@@ -644,10 +596,10 @@
   <header class="landing-nav">
     <div class="landing-nav-inner">
       <a class="landing-brand" href="#uvod" data-legal-home>
-        <span class="logo">QR</span>
+        <span class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="tag" d="M15 19a5 5 0 0 1 5-5h15a5 5 0 0 1 3.6 1.5l11.8 11.9a5 5 0 0 1 0 7.1L35.5 49.4a5 5 0 0 1-7.1 0L16.5 37.6A5 5 0 0 1 15 34z"/><circle class="hole" cx="23" cy="22" r="3"/><path class="tick" d="m25.5 33 5.5 5.5 10-10.5"/></svg></span>
         <span class="landing-brand-text">
-          <b>Inventura online</b>
-          <small>inventura majetku</small>
+          <b>Eviduj majetek</b>
+          <small>nářadí, vozidla, revize</small>
         </span>
       </a>
 
@@ -687,22 +639,22 @@
 
     <aside class="login-hero">
       <div class="hero-top">
-        <div class="logo logo-lg">QR</div>
+        <div class="logo logo-lg"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="tag" d="M15 19a5 5 0 0 1 5-5h15a5 5 0 0 1 3.6 1.5l11.8 11.9a5 5 0 0 1 0 7.1L35.5 49.4a5 5 0 0 1-7.1 0L16.5 37.6A5 5 0 0 1 15 34z"/><circle class="hole" cx="23" cy="22" r="3"/><path class="tick" d="m25.5 33 5.5 5.5 10-10.5"/></svg></div>
         <div>
-          <h1>Inventura online</h1>
-          <p>Inventura majetku</p>
+          <h1>Eviduj majetek</h1>
+          <p>Nářadí, vozidla, revize</p>
         </div>
       </div>
 
       <div class="hero-body">
         <span class="eyebrow">Bez instalace • bez hardwaru</span>
-        <h2>Inventura hotová během minut</h2>
-        <p class="lead">Nahrajte seznam majetku, vytiskněte QR štítky na A4 archy a v terénu validujte celé místnosti jedním skenem.</p>
+        <h2>Majetek v jednom přehledu</h2>
+        <p class="lead">Zápůjčky, revize i inventura se stejným QR štítkem.</p>
 
         <ul class="hero-features">
-          <li><b>Skupinový QR</b><span>jeden sken ověří celou místnost</span></li>
-          <li><b>Individuální ověření</b><span>dražší kusy mimo skupiny</span></li>
-          <li><b>B2B i B2C</b><span>firma s IČO i soukromá osoba</span></li>
+          <li><b>Zápůjčky</b><span>kdo má co a kdy to vrátí</span></li>
+          <li><b>Termíny</b><span>revize, STK a školení</span></li>
+          <li><b>Inventura</b><span>celá místnost jedním skenem</span></li>
         </ul>
       </div>
 
@@ -716,7 +668,7 @@
       <header class="login-head">
         <span class="eyebrow">Přihlášení</span>
         <h2>Vítejte zpět</h2>
-        <p>Přihlaste se ke své inventuře majetku.</p>
+        <p>Přihlaste se do své evidence majetku.</p>
       </header>
 
       <label class="field">
@@ -777,9 +729,9 @@
   <header class="topbar">
     <div class="topbar-inner">
     <div class="brand">
-      <div class="logo">QR</div>
+      <div class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="tag" d="M15 19a5 5 0 0 1 5-5h15a5 5 0 0 1 3.6 1.5l11.8 11.9a5 5 0 0 1 0 7.1L35.5 49.4a5 5 0 0 1-7.1 0L16.5 37.6A5 5 0 0 1 15 34z"/><circle class="hole" cx="23" cy="22" r="3"/><path class="tick" d="m25.5 33 5.5 5.5 10-10.5"/></svg></div>
       <div class="brand-text">
-        <h1>Inventura online</h1>
+        <h1>Eviduj majetek</h1>
         <div class="company-row">
           <select id="companySwitch" class="company-switch hidden" title="Přepnout firmu"></select>
           <p id="companyName">—</p>

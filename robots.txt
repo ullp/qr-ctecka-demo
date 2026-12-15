@@ -4,4 +4,4 @@ Allow: /
 # Aplikace používá hash routing (#…), takže samostatné interní adresy
 # k indexaci neexistují – vše se načítá z úvodní stránky.
 
-Sitemap: https://inventura.online/sitemap.xml
+Sitemap: https://evidujmajetek.cz/sitemap.xml
