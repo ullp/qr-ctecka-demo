@@ -1,0 +1,136 @@
+/* QR-Čtečka – styl právních stránek (obchodní podmínky, GDPR, cookies)
+   ---------------------------------------------------------------------------
+   Samostatný, minimální styl pro statické právní stránky ve složce app/legal/.
+   Záměrně nezávisí na styles.css aplikace, aby stránky fungovaly i samostatně
+   (např. z e-mailu nebo z vyhledávače). */
+:root {
+  --brand: #4f46e5;
+  --brand-2: #7c3aed;
+  --dark: #0b1220;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #f8fafc;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #0f172a;
+  background: var(--bg);
+  line-height: 1.65;
+}
+header.legal-top {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(11, 18, 32, .95);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.legal-top-inner {
+  max-width: 1000px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+}
+header.legal-top a.brand {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-text { display: grid; line-height: 1.15; }
+.brand-text b { font-size: .98rem; }
+.brand-text small { color: #93a4c4; font-size: .74rem; font-weight: 400; }
+.legal-menu { display: flex; gap: 16px; margin-left: auto; flex-wrap: wrap; }
+.legal-menu a { color: #c9d6ec; text-decoration: none; font-size: .9rem; }
+.legal-menu a:hover { color: #fff; }
+.btn-ghost {
+  color: #e2e8f0; text-decoration: none; font-size: .88rem;
+  border: 1px solid rgba(255, 255, 255, .25); border-radius: 10px; padding: 7px 13px;
+}
+.btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+main {
+  max-width: 860px; margin: 26px auto 0; padding: 30px 32px 34px;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+}
+.logo {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  display: grid; place-items: center; font-weight: 800; font-size: .8rem;
+}
+h1 { font-size: 1.55rem; margin: .2em 0 .2em; }
+h2 { font-size: 1.12rem; margin: 1.6em 0 .4em; }
+p, li { font-size: .98rem; }
+ul { padding-left: 22px; }
+a { color: var(--brand); }
+.meta { color: var(--muted); font-size: .85rem; margin-top: 0; }
+.draft {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: .9rem;
+  margin: 0 0 22px;
+}
+.draft code { background: #fff7e6; padding: 1px 5px; border-radius: 5px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .84rem; table-layout: fixed; }
+th, td {
+  border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+th { background: #f1f5f9; font-size: .82rem; }
+th:first-child, td:first-child { width: 26%; }
+th:nth-child(3), td:nth-child(3) { width: 16%; }
+th:last-child, td:last-child { width: 24%; }
+.table-scroll { overflow-x: auto; margin: 12px 0; }
+footer.legal-foot {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 26px 20px 44px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.legal-foot-inner { display: grid; gap: 8px; }
+footer.legal-foot nav { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+footer.legal-foot p { margin: 0; }
+footer.legal-foot a { color: inherit; }
+.back { display: inline-block; margin-top: 26px; font-size: .9rem; }
+
+/* -------------------- cookie lišta (souhlas s cookies) -------------------- */
+/* Vykresluje ji app/lib/consent.js – jen dokud uživatel nerozhodl. Vzhled
+   záměrně nezávisí na styles.css aplikace, aby fungoval i na samostatné
+   právní stránce (např. při přímém odkazu z e-mailu). */
+button.link {
+  background: none; border: 0; padding: 0; color: var(--brand);
+  font: inherit; cursor: pointer; text-decoration: underline;
+}
+.cookie-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+  background: var(--dark); color: #e2e8f0;
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, .25);
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.cookie-bar-inner {
+  max-width: 1000px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+}
+.cookie-bar-text { margin: 0; flex: 1 1 320px; font-size: .88rem; }
+.cookie-bar-text a { color: #a5b4fc; }
+.cookie-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.cookie-btn {
+  font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer;
+  min-height: 44px; padding: 10px 16px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .30);
+  background: rgba(255, 255, 255, .08); color: #fff;
+  transition: background .15s ease, filter .15s ease;
+}
+.cookie-btn:hover { background: rgba(255, 255, 255, .16); }
+.cookie-btn.primary {
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  border-color: transparent;
+}
+.cookie-btn.primary:hover { filter: brightness(1.06); }
+

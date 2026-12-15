@@ -13,7 +13,7 @@
    POZOR: service worker vyžaduje HTTPS nebo localhost. */
 'use strict';
 
-const VERSION = 'qr-ctecka-v4';
+const VERSION = 'qr-ctecka-v29';
 const SHELL = [
   './',
   'index.html',
@@ -26,18 +26,26 @@ const SHELL = [
   'lib/labels.js',
   'lib/printing.js',
   'lib/field.js',
+  'lib/pdffont.js',
   'lib/protokol.js',
   'lib/exportlib.js',
   'lib/prehled.js',
   'lib/offline.js',
+  'lib/entity.js',
   'lib/seznam.js',
+  'lib/inventarizace.js',
   'lib/stitky.js',
   'lib/teren.js',
   'lib/registrace.js',
   'lib/platforma.js',
   'lib/cenik.js',
   'lib/tym.js',
-  'lib/archiv.js'
+  'lib/archiv.js',
+  'lib/majetek.js',
+  'lib/podpis.js',
+  'lib/predavaci-protokol.js',
+  'lib/zapujcky.js',
+  'lib/revize.js'
 ];
 
 const CDN = [

@@ -20,11 +20,33 @@
     superadmin: '🛠️ Superadmin'
   };
 
+  /* Chybová řádka (upravaFaziCline.md): chyby se zobrazují v řádku nad obsahem,
+     aby se dal text označit a zkopírovat (nikoli v popupu). */
+  function showErrorLine(message) {
+    var line = $('#errorLine');
+    var text = $('#errorText');
+    if (!line || !text) return;
+    text.textContent = String(message == null ? '' : message);
+    line.classList.remove('hidden');
+    if (line.scrollIntoView) line.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function hideErrorLine() {
+    var line = $('#errorLine');
+    if (line) line.classList.add('hidden');
+  }
+
   function toast(message, ok) {
+    if (ok === false) {
+      showErrorLine(message);
+      return;
+    }
+
     var el = $('#toast');
     if (!el) return;
+    hideErrorLine(); /* akce se povedla – starší chyba už neplatí */
     el.textContent = message;
-    el.className = 'toast show' + (ok === false ? ' err' : '');
+    el.className = 'toast show';
     window.setTimeout(function () { el.className = 'toast'; }, 3000);
   }
 
@@ -36,15 +58,16 @@
 
   /* ------------------------------ režim aplikace ---------------------------- */
   function setMode() {
-    var mode = $('#modeLabel');
+    var modes = document.querySelectorAll('[data-mode-label]');
     var notice = $('#demoNotice');
-    if (cfg.CLOUD) {
-      if (mode) mode.textContent = 'Připojeno k Supabase (' + cfg.SUPABASE_URL.replace(/^https?:\/\//, '') + ')';
-      if (notice) notice.classList.add('hidden');
-    } else {
-      if (mode) mode.textContent = 'DEMO režim – Supabase není nakonfigurováno';
-      if (notice) notice.classList.remove('hidden');
-    }
+    var html = cfg.CLOUD
+      ? 'Aplikace nejen pro účetní od ' +
+        '<a href="https://www.iqhelp.cz" target="_blank" rel="noopener noreferrer">IQ Help</a>'
+      : 'DEMO režim – Supabase není nakonfigurováno';
+
+    modes.forEach(function (el) { el.innerHTML = html; });
+
+    if (notice) notice.classList.toggle('hidden', !!cfg.CLOUD);
   }
 
   /* --------------------------------- přihlášení ---------------------------- */
@@ -261,6 +284,8 @@
       email: user.email,
       company: active.company || '—',
       companyId: active.company_id,
+      companyStatus: active.status || null,
+      memberStatus: active.member_status || null,
       companies: companies,
       canAddCompany: canAdd,
       accountType: active.account_type,
@@ -273,10 +298,20 @@
     };
   }
 
-  async function signInCloud(login, password) {
+  async function signInCloud(login, password, captchaToken) {
     await loadSupabaseSdk();
     var email = login.indexOf('@') >= 0 ? login : login + '@' + (cfg.EMAIL_DOMAIN || 'qr-ctecka.local');
-    var result = await client().auth.signInWithPassword({ email: email, password: password });
+
+    /* Captcha (Cloudflare Turnstile) – token je jednorázový, po pokusu ho zrušíme. */
+    var options = captchaToken ? { captchaToken: captchaToken } : undefined;
+    var result = await client().auth.signInWithPassword({
+      email: email,
+      password: password,
+      options: options
+    });
+
+    if (window.QrCaptcha) window.QrCaptcha.reset('#captchaLogin');
+
     if (result.error) throw new Error('Přihlášení se nezdařilo: ' + result.error.message);
     return loadProfile(result.data.user);
   }
@@ -321,7 +356,7 @@
   function renderCompanySwitch(profile) {
     var select = $('#companySwitch');
     var name = $('#companyName');
-    var addBtn = $('#btnAddCompany');
+    var addBtn = $('#btnAddEntity');
     var list = profile.companies || [];
     var firmy = window.QrFirmy;
 
@@ -342,14 +377,11 @@
       name.classList.remove('hidden');
     }
 
-    /* Přidat firmu jen tehdy, když to tarif dovolí (FR-55, FR-62). */
+    /* Tlačítko „Přidat entitu" (upravaFaziCline.md) – v cloud režimu vždy
+       k dispozici, protože entita je povinným nadřazeným objektem inventury. */
     if (addBtn) {
-      var canAdd = profile.canAddCompany || {};
-      var allowed = !!canAdd.allowed;
-      addBtn.classList.toggle('hidden', !allowed);
-      addBtn.title = allowed
-        ? (canAdd.message || 'Přidat další firmu')
-        : (canAdd.message || 'Tarif další firmu nedovoluje');
+      addBtn.classList.toggle('hidden', !profile.cloud);
+      addBtn.title = 'Přidat entitu – oddělení, budova, provoz nebo pobočka';
     }
   }
 
@@ -359,8 +391,81 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  /* FR-65 + FR-66: firma i členství musí být schválené superadminem,
+     jinak se uživatel do aplikace nepustí. */
+  function isApproved(profile) {
+    if (!profile) return false;
+    if (profile.isSuperadmin) return true;
+
+    var companySt = profile.companyStatus;
+    if (companySt && companySt !== 'active') return false;
+
+    var memberSt = profile.memberStatus;
+    if (memberSt && memberSt !== 'active') return false;
+
+    return true;
+  }
+
+  /* Obrazovka „čeká na schválení“ (FR-65 firma, FR-66 členství). */
+  function showApproval(profile) {
+    state.user = null;
+    $('#appView').classList.add('hidden');
+    var landing = $('#landingView'); if (landing) landing.classList.add('hidden');
+    $('#loginView').classList.remove('hidden');
+
+    var name = (profile && (profile.company || profile.email)) || '';
+    var memberPending = !!(profile && profile.memberStatus && profile.memberStatus !== 'active');
+    var companyPending = !!(profile && profile.companyStatus && profile.companyStatus !== 'active');
+
+    var text = $('#approvalText');
+    if (text) {
+      if (memberPending && !companyPending) {
+        text.textContent = 'Vaše členství ve firmě „' + name +
+          '“ čeká na schválení správcem platformy. Jakmile ho schválí, přihlaste se prosím znovu.';
+      } else {
+        text.textContent = 'Registrace „' + name +
+          '“ byla přijata a čeká na schválení správcem platformy. ' +
+          'Jakmile ji schválíme, přihlaste se prosím znovu.';
+      }
+    }
+    var box = $('#approvalBox');
+    if (box) box.classList.remove('hidden');
+  }
+
+  /* Jednotné vpuštění do aplikace: dokončení registrace → schválení → aplikace. */
+  async function enterApp(profile, errBox) {
+    if (!profile) return;
+    if (profile.needsRegistration) { await routeUnregistered(profile, errBox); return; }
+    if (!isApproved(profile)) { showApproval(profile); return; }
+    showApp(profile);
+  }
+
+  /* Jednoduché informační hlášení (jedno tlačítko „Rozumím“). */
+  function showInfo(title, text) {
+    return new Promise(function (resolve) {
+      var dialog = $('#infoDialog');
+      if (!dialog) { resolve(); return; }
+      var t = $('#infoTitle'); if (t) t.textContent = title;
+      var x = $('#infoText'); if (x) x.textContent = text;
+      function done() { dialog.removeEventListener('close', done); resolve(); }
+      dialog.addEventListener('close', done);
+      if (dialog.showModal) dialog.showModal();
+      else dialog.setAttribute('open', '');
+    });
+  }
+
+  /* Odhlášení a návrat na úvodní obrazovku (home page). */
+  async function signOutAndHome() {
+    if (state.sb) { try { await state.sb.auth.signOut(); } catch (error) { /* ignorujeme */ } }
+    hideApp();
+  }
+
   function showApp(profile) {
     state.user = profile;
+    var approvalBox = $('#approvalBox');
+    if (approvalBox) approvalBox.classList.add('hidden');
+    var landing = $('#landingView'); if (landing) landing.classList.add('hidden');
+    var legal = $('#legalView'); if (legal) legal.classList.add('hidden');
     $('#loginView').classList.add('hidden');
     $('#appView').classList.remove('hidden');
 
@@ -392,10 +497,7 @@
     $('#userRole').textContent = ROLE_LABEL[profile.role] || profile.role || '—';
     $('#companyName').textContent = profile.company || '—';
     $('#planBadge').textContent = planBadgeText(profile);
-    $('#footMeta').textContent =
-      'QR-Čtečka v' + (cfg.APP_VERSION || '0.0.0') +
-      ' • ' + (profile.cloud ? 'data ze Supabase' : 'kostra aplikace bez dat') +
-      ' • specifikace: zadani/qr-ctecka-businesscase.md';
+    $('#footMeta').textContent = 'Inventura online v' + (cfg.APP_VERSION || '0.0.0');
 
     renderCompanySwitch(profile);
 
@@ -409,12 +511,26 @@
     switchTab(requestedTab || state.tab);
     toast(profile.cloud ? 'Přihlášeno' : 'Demo režim – přihlášení se neověřuje');
 
+    // Entity (organizační jednotky) – povinný nadřazený objekt inventury.
+    if (profile.cloud && window.QrEntity) {
+      window.QrEntity.init({
+        getClient: client,
+        toast: toast,
+        companyId: function () { return profile.companyId; }
+      });
+      window.QrEntity.load().catch(function (error) {
+        if (window.console) console.warn('Načtení entit se nezdařilo: ' + error.message);
+      });
+    }
+
     // Data záložky „Seznam“ (inventury, majetek) – jen v cloud režimu.
     if (profile.cloud && window.QrSeznam) {
       window.QrSeznam.init({
         getClient: client,
         toast: toast,
         confirm: confirmDialog,
+        prompt: promptDialog,
+        goToTab: switchTab,
         isSuperadmin: function () { return !!profile.isSuperadmin; }
       });
       window.QrSeznam.load().catch(function (error) {
@@ -422,8 +538,10 @@
       });
     }
 
-    // RFID tagy (FR-57) – pracují s inventurou a výběrem ze záložky „Seznam“.
-    if (profile.cloud && window.QrRfid) {
+    // RFID tagy (FR-57) – sekce je dle zadání upravaFaziCline.md skrytá,
+    // proto modul neinicializujeme (karta má třídu .hidden).
+    var rfidCard = $('#rfidCard');
+    if (profile.cloud && window.QrRfid && rfidCard && !rfidCard.classList.contains('hidden')) {
       window.QrRfid.init({
         getClient: client,
         toast: toast,
@@ -485,6 +603,8 @@
       window.QrStitky.init({
         getClient: client,
         toast: toast,
+        goToTab: switchTab,
+        companyId: function () { return profile.companyId; },
         seznamState: function () {
           return window.QrSeznam ? window.QrSeznam.getState() : {};
         }
@@ -573,6 +693,12 @@
       window.QrPlatforma.load().catch(function (error) {
         if (window.console) console.warn('Načtení platformy se nezdařilo: ' + error.message);
       });
+    }
+
+    /* Platformní superadmin (bez firmy) otevře rovnou přehled registrací,
+       aby záložku nemusel hledat v menu „Nastavení“. */
+    if (profile.isSuperadmin && !profile.companyId) {
+      switchTab('platforma');
     }
 
     // Ceník (FR-58 … FR-60, FR-68) – mění jen superadmin.
@@ -684,7 +810,10 @@
 
     // Poslední přihlášení (FR-08) – pro přehled členů týmu.
     if (profile.cloud) {
-      client().rpc('touch_last_seen', {}).catch(function () { /* není kritické */ });
+      /* rpc() vrací „thenable“ bez .catch – obalíme do Promise, ať případná
+         chyba neshodí zbytek nastavení aplikace (dřív to přerušilo showApp). */
+      Promise.resolve(client().rpc('touch_last_seen', {}))
+        .catch(function () { /* není kritické */ });
     }
 
     // Nástěnka a audit (FR-50, FR-51) – vidí majitel, účetní a superadmin.
@@ -750,6 +879,56 @@
       });
     }
 
+    // Správa majetku (krok 6.1) – karty majetku. Záložku vidí každý člen firmy;
+    // bez příznaku tarifu `assets` ukáže nabídku upgradu (rozhodnutí 9.1).
+    var majetekTab = $('#tabBtnMajetek');
+    var canAssets = !!(profile.cloud && profile.companyId);
+    if (majetekTab) majetekTab.classList.toggle('hidden', !canAssets);
+
+    if (canAssets && window.QrMajetek) {
+      window.QrMajetek.init({
+        getClient: client,
+        toast: toast,
+        confirm: confirmDialog,
+        companyId: function () { return profile.companyId; },
+        printLabels: function (filter) { window.QrStitky.openForAssets(filter); },
+        onAsset: function (asset) { window.QrZapujcky.showAsset(asset); window.QrRevize.showAsset(asset); },
+        onLoaded: function (canWrite) { window.QrZapujcky.load(canWrite); window.QrRevize.load(); }
+      });
+      // Zápůjčky (krok 6.2) – výdej, vrácení a osoby ve stejné záložce.
+      window.QrZapujcky.init({
+        getClient: client,
+        toast: toast,
+        confirm: confirmDialog,
+        companyId: function () { return profile.companyId; },
+        onChanged: function () { window.QrRevize.refresh(); }
+      });
+      // Revize a povinnosti (krok 6.3) – přehled termínů a revize na kartě.
+      window.QrRevize.init({
+        getClient: client,
+        toast: toast,
+        confirm: confirmDialog,
+        companyId: function () { return profile.companyId; },
+        openAsset: function (code) { return window.QrMajetek.openAsset(code); }
+      });
+    }
+
+    // Inventarizace (upravaFaziCline.md) – krok 4: seznam všech inventur,
+    // editace položek, schválení („Inventarizovat") a export CSV/XLSX.
+    var invzTab = $('#tabBtnInventarizace');
+    if (invzTab) invzTab.classList.toggle('hidden', !canArchive);
+
+    if (profile.cloud && canArchive && window.QrInventarizace) {
+      window.QrInventarizace.init({
+        getClient: client,
+        toast: toast,
+        confirm: confirmDialog
+      });
+      window.QrInventarizace.load().catch(function (error) {
+        if (window.console) console.warn('Načtení inventarizace se nezdařilo: ' + error.message);
+      });
+    }
+
     // Export výsledku (FR-48) – data dodává server, soubor sestaví prohlížeč.
     if (profile.cloud && canArchive && window.QrExportUi) {
       window.QrExportUi.init({
@@ -766,22 +945,50 @@
     refreshWizard();
   }
 
+  /* ------------------------------ obrazovky -------------------------------- */
+
+  /* Úvodní (business) stránka – výchozí obrazovka nepřihlášeného návštěvníka. */
+  function showLanding() {
+    state.user = null;
+    var app = $('#appView'); if (app) app.classList.add('hidden');
+    var login = $('#loginView'); if (login) login.classList.add('hidden');
+    var legal = $('#legalView'); if (legal) legal.classList.add('hidden');
+    var landing = $('#landingView'); if (landing) landing.classList.remove('hidden');
+    if (window.location.hash && window.location.hash !== '#uvod') {
+      /* Kotvy v rámci úvodu necháváme, jiné adresy vracíme na začátek. */
+      if (!/^#(uvod|funkce|cenik|registrace|kontakt|poptavka|pro-koho|jak-to-funguje)$/.test(window.location.hash)) {
+        window.location.hash = '';
+      }
+    }
+  }
+
+  /* Přihlášení je samostatná obrazovka (odkazem z úvodu). */
+  function showLogin() {
+    state.user = null;
+    var app = $('#appView'); if (app) app.classList.add('hidden');
+    var landing = $('#landingView'); if (landing) landing.classList.add('hidden');
+    var legal = $('#legalView'); if (legal) legal.classList.add('hidden');
+    var login = $('#loginView'); if (login) login.classList.remove('hidden');
+    if (window.scrollTo) window.scrollTo(0, 0);
+  }
+
   function hideApp() {
     state.user = null;
+    hideErrorLine();
     $('#appView').classList.add('hidden');
-    $('#loginView').classList.remove('hidden');
     $('#loginPass').value = '';
     document.body.classList.remove('wizard-on');
     if (window.QrSso) window.QrSso.showPending(null);
     var pendingBox = $('#ssoPendingBox');
     if (pendingBox) pendingBox.classList.add('hidden');
+    showLanding();
   }
 
   /* Po připojení SSO uživatele k firmě znovu načteme profil (FR-10). */
   async function afterSsoJoin() {
     try {
       var result = await client().auth.getUser();
-      if (result.data && result.data.user) showApp(await loadProfile(result.data.user));
+      if (result.data && result.data.user) await enterApp(await loadProfile(result.data.user));
     } catch (error) {
       if (window.console) console.warn('Obnovení profilu po připojení se nezdařilo: ' + error.message);
     }
@@ -789,6 +996,11 @@
 
   /* ----------------------------------- záložky ------------------------------ */
   function switchTab(name) {
+    /* Nová záložka začíná nahoře a bez chyby z té předchozí. */
+    if (state.tab && state.tab !== name) {
+      hideErrorLine();
+      window.scrollTo(0, 0);
+    }
     state.tab = name;
     document.querySelectorAll('.tab').forEach(function (btn) {
       btn.classList.toggle('active', btn.dataset.tab === name);
@@ -796,6 +1008,16 @@
     document.querySelectorAll('.panel').forEach(function (panel) {
       panel.classList.toggle('active', panel.id === 'tab-' + name);
     });
+
+    /* Správa majetku (krok 6.1) – kamera karty majetku nesmí běžet mimo záložku. */
+    if (name !== 'majetek' && window.QrMajetek) {
+      window.QrMajetek.stopCamera().catch(function () { /* nic neběží */ });
+    }
+    if (name === 'majetek' && state.user && state.user.cloud && window.QrMajetek) {
+      window.QrMajetek.load().catch(function (error) {
+        if (window.console) console.warn('Načtení evidence majetku se nezdařilo: ' + error.message);
+      });
+    }
 
     /* Záložka Štítky čte data ze záložky Seznam – při přepnutí je osvěžíme,
        aby náhled odpovídal aktuálnímu filtru a skupinám. */
@@ -809,6 +1031,13 @@
     if (name === 'inventura' && state.user && state.user.cloud && window.QrTeren) {
       window.QrTeren.load().catch(function (error) {
         if (window.console) console.warn('Načtení terénu se nezdařilo: ' + error.message);
+      });
+    }
+
+    /* Inventarizace (upravaFaziCline.md) – obnovíme seznam inventur. */
+    if (name === 'inventarizace' && state.user && state.user.cloud && window.QrInventarizace) {
+      window.QrInventarizace.load().catch(function (error) {
+        if (window.console) console.warn('Načtení inventarizace se nezdařilo: ' + error.message);
       });
     }
 
@@ -840,12 +1069,7 @@
       });
     }
 
-    /* Karta RFID patří k inventuře vybrané v záložce Seznam (FR-57). */
-    if (name === 'seznam' && state.user && state.user.cloud && window.QrRfid) {
-      window.QrRfid.load().catch(function (error) {
-        if (window.console) console.warn('Načtení RFID se nezdařilo: ' + error.message);
-      });
-    }
+    /* RFID (FR-57) je dle zadání skryté – karta je odstraněná ze zobrazení. */
 
     /* Provize se mohou změnit novým předplatným klienta – obnovíme (FR-56). */
     if (name === 'provize' && state.user && state.user.cloud && window.QrProvize) {
@@ -870,8 +1094,8 @@
   var WIZARD_STEPS = [
     { tab: 'seznam', label: 'Příprava seznamu a import' },
     { tab: 'stitky', label: 'Tisk QR štítků' },
-    { tab: 'inventura', label: 'Skenování v terénu' },
-    { tab: 'prehled', label: 'Dokončení a přehled' }
+    { tab: 'inventura', label: 'Inventura – skenování v terénu' },
+    { tab: 'inventarizace', label: 'Schválení a export' }
   ];
 
   /* Viditelné kroky = ty, jejichž tlačítko není skryté (podle role a oprávnění). */
@@ -901,6 +1125,7 @@
     if (index === -1) {
       bar.classList.add('hidden');
       document.body.classList.remove('wizard-on');
+      scrollActiveStepIntoView();
       return;
     }
 
@@ -1006,20 +1231,160 @@
 
         var restored = await restoreSession();
         if (restored && !restored.needsRegistration) {
-          showApp(restored);
           toast((result.data && result.data.message) || 'Pozvánka přijata.');
+          await enterApp(restored);
           return;
         }
       }
     }
 
     window.QrRegistrace.open('complete', profile.metadata);
-    toast('Doplňte prosím údaje o firmě nebo o sobě (FR-04).');
+    toast('Doplňte prosím údaje o firmě nebo o sobě.');
+  }
+
+  /* ---------------------- právní dokumenty (uvnitř webu) ------------------- */
+
+  var LEGAL_TITLES = {
+    'obchodni-podminky': 'Obchodní podmínky',
+    'ochrana-osobnich-udaju': 'Ochrana osobních údajů',
+    'cookies': 'Cookies'
+  };
+
+  /* Právní dokument se načte a vykreslí jako stránka uvnitř webu (ne v modálu).
+     Obsah zůstává v `legal/<key>.html` – jeden zdroj pro web i přímý odkaz. */
+  async function showLegal(key) {
+    if (!LEGAL_TITLES[key]) { showLanding(); return; }
+
+    var app = $('#appView'); if (app) app.classList.add('hidden');
+    var login = $('#loginView'); if (login) login.classList.add('hidden');
+    var landing = $('#landingView'); if (landing) landing.classList.add('hidden');
+    var view = $('#legalView'); if (view) view.classList.remove('hidden');
+
+    if (window.location.hash !== '#' + key) window.location.hash = key;
+    if (window.scrollTo) window.scrollTo(0, 0);
+
+    document.querySelectorAll('#legalView [data-legal]').forEach(function (link) {
+      link.classList.toggle('active', link.getAttribute('data-legal') === key);
+    });
+
+    var box = $('#legalContent');
+    if (box) box.innerHTML = '<p class="muted small">Načítám dokument…</p>';
+
+    try {
+      var response = await fetch('legal/' + key + '.html', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+
+      var html = await response.text();
+      var parsed = new DOMParser().parseFromString(html, 'text/html');
+      var main = parsed.querySelector('main') || parsed.body;
+
+      if (box) {
+        box.innerHTML = main
+          ? main.innerHTML
+          : '<p class="muted">Dokument se nepodařilo načíst.</p>';
+
+        /* Tabulky obalíme kvůli úzkým obrazovkám (horizontální posun). */
+        box.querySelectorAll('table').forEach(function (table) {
+          if (table.parentElement && table.parentElement.classList.contains('table-scroll')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'table-scroll';
+          table.parentNode.insertBefore(wrap, table);
+          wrap.appendChild(table);
+        });
+      }
+      document.title = LEGAL_TITLES[key] + ' – Inventura online';
+    } catch (error) {
+      if (box) {
+        box.innerHTML = '<p class="muted">Dokument se nepodařilo načíst (' +
+          String((error && error.message) || error) + '). ' +
+          '<a href="legal/' + key + '.html">Otevřít v nové kartě</a>.</p>';
+      }
+    }
+  }
+
+  /* Přepne zpět na úvod (kotva se dohledá a odscrolluje). */
+  function backToLanding(anchor) {
+    showLanding();
+    if (anchor && anchor !== '#uvod') {
+      var node = document.querySelector(anchor);
+      if (node && node.scrollIntoView) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function initLegalLinks() {
+    document.querySelectorAll('[data-legal]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        showLegal(link.getAttribute('data-legal'));
+      });
+    });
+
+    document.querySelectorAll('[data-legal-home]').forEach(function (el) {
+      el.addEventListener('click', function (event) {
+        event.preventDefault();
+        backToLanding(el.getAttribute('href'));
+      });
+    });
+
+    window.addEventListener('hashchange', applyHashRoute);
+  }
+
+  /* Adresa typu `#obchodni-podminky` otevře právní dokument; jinak úvod. */
+  function applyHashRoute() {
+    if (state.user) return;
+
+    var hash = String(window.location.hash || '').replace(/^#/, '');
+    if (LEGAL_TITLES[hash]) { showLegal(hash); return; }
+
+    var view = $('#legalView');
+    if (view && !view.classList.contains('hidden')) showLanding();
   }
 
   /* ------------------------------------ start ------------------------------- */
   function init() {
     setMode();
+
+    /* Captcha (Cloudflare Turnstile) – ochrana přihlášení před roboty.
+       Bez nakonfigurovaného Site Key je modul no-op a nic se nezobrazí. */
+    if (window.QrCaptcha) {
+      window.QrCaptcha.init({ siteKey: cfg.CAPTCHA_SITE_KEY })
+        .then(function (on) { if (on) window.QrCaptcha.mount('#captchaLogin'); })
+        .catch(function (error) {
+          if (window.console) console.warn('Captcha se nepodařilo načíst: ' + error.message);
+        });
+    }
+
+    /* Business web – ceník a formuláře (poptávka, registrace, kontakt).
+       SDK načítáme líně, aby se úvodní stránka vykreslila okamžitě. */
+    if (window.QrLanding) {
+      window.QrLanding.init({
+        getClient: async function () {
+          if (!cfg.CLOUD) throw new Error('Aplikace není připojena k serveru.');
+          await loadSupabaseSdk();
+          return client();
+        },
+        toast: toast
+      }).catch(function (error) {
+        if (window.console) console.warn('Úvodní stránka: ' + error.message);
+      });
+    }
+
+    /* Přepínání obrazovek: úvod ↔ přihlášení ↔ aplikace. */
+    var goLogin = $('#btnGoLogin');
+    if (goLogin) goLogin.addEventListener('click', showLogin);
+
+    var backHome = $('#btnBackHome');
+    if (backHome) backHome.addEventListener('click', showLanding);
+
+    var freeSignup = $('#btnFreeSignup');
+    if (freeSignup) {
+      freeSignup.addEventListener('click', function () {
+        if (window.QrRegistrace) window.QrRegistrace.open('new');
+      });
+    }
+
+    var errorClose = $('#errorClose');
+    if (errorClose) errorClose.addEventListener('click', hideErrorLine);
 
     $('#loginForm').addEventListener('submit', async function (event) {
       event.preventDefault();
@@ -1029,13 +1394,22 @@
       errBox.classList.add('hidden');
 
       try {
-        var profile = cfg.CLOUD ? await signInCloud(login, password) : signInDemo(login);
-
-        if (profile.needsRegistration) {
-          await routeUnregistered(profile, errBox);
-        } else {
-          showApp(profile);
+        /* Captcha: pokud je zapnutá, počkáme na token z widgetu. */
+        var captchaToken = '';
+        if (window.QrCaptcha && window.QrCaptcha.enabled()) {
+          captchaToken = await window.QrCaptcha.ensure('#captchaLogin');
+          if (!captchaToken) {
+            throw new Error('Dokončete prosím ověření proti robotům (captcha) a zkuste to znovu.');
+          }
         }
+
+        var profile = cfg.CLOUD
+          ? await signInCloud(login, password, captchaToken)
+          : signInDemo(login);
+
+        var approvalBox = $('#approvalBox');
+        if (approvalBox) approvalBox.classList.add('hidden');
+        await enterApp(profile, errBox);
       } catch (error) {
         errBox.textContent = error.message;
         errBox.classList.remove('hidden');
@@ -1062,14 +1436,16 @@
       });
     }
 
-    var addCompanyBtn = $('#btnAddCompany');
-    if (addCompanyBtn) {
-      addCompanyBtn.addEventListener('click', function () {
-        if (!window.QrRegistrace) return;
-        window.QrRegistrace.open('additional', {
-          email: (state.user && state.user.email) || '',
-          display_name: (state.user && state.user.name) || ''
-        });
+    /* Tlačítko „Přidat entitu" (upravaFaziCline.md): přepne na Přípravu
+       a otevře formulář pro založení entity. */
+    var addEntityBtn = $('#btnAddEntity');
+    if (addEntityBtn) {
+      addEntityBtn.addEventListener('click', function () {
+        switchTab('seznam');
+        var form = $('#entityForm');
+        if (form) form.classList.remove('hidden');
+        var input = $('#entityName');
+        if (input) input.focus();
       });
     }
 
@@ -1104,7 +1480,31 @@
 
           /* Po dokončení registrace obnovíme profil a pustíme uživatele dál. */
           var restored = await restoreSession();
-          if (restored && !restored.needsRegistration) showApp(restored);
+          if (restored) await enterApp(restored);
+        },
+        onPasswordReset: async function () {
+          var restored = await restoreSession();
+
+          /* Účet je v pořádku (schválený nebo superadmin) → do aplikace. */
+          if (restored && !restored.needsRegistration && isApproved(restored)) {
+            await showInfo('Heslo změněno', 'Nové heslo bylo uloženo. Můžete pokračovat do aplikace.');
+            showApp(restored);
+            return;
+          }
+
+          /* Registrace ještě není dokončená → doplnit údaje o firmě. */
+          if (restored && restored.needsRegistration) {
+            await showInfo('Heslo změněno', 'Nové heslo bylo uloženo. Doplňte prosím údaje o firmě nebo o sobě.');
+            await enterApp(restored);
+            return;
+          }
+
+          /* Účet čeká na schválení administrátorem → informovat a vrátit na HP. */
+          await showInfo(
+            'Heslo změněno – účet čeká na schválení',
+            'Nové heslo bylo uloženo. Váš účet ale zatím není schválený správcem platformy, ' +
+            'takže se do aplikace dostanete až po schválení. Zkuste to prosím později.');
+          await signOutAndHome();
         }
       });
     }
@@ -1113,9 +1513,11 @@
     if (register) register.addEventListener('click', function () { window.QrRegistrace.open('new'); });
 
     var forgot = $('#btnForgot');
-    if (forgot) forgot.addEventListener('click', function () { window.QrRegistrace.sendResetLink(); });
+    if (forgot) forgot.addEventListener('click', function () { window.QrRegistrace.openForgot(); });
 
-    handleRecoveryLink();
+    initLegalLinks();
+
+    var isRecovery = handleRecoveryLink();
 
     /* Firemní přihlášení (FR-10) – vazby na přihlašovací stránce musí být
        aktivní ještě před přihlášením (zjištění podle domény a přesměrování). */
@@ -1138,8 +1540,13 @@
             if (event === 'SIGNED_OUT') hideApp();
           });
         }
-        if (profile) showApp(profile);
+        /* Při odkazu pro obnovu hesla necháme otevřený dialog pro nové heslo
+           a do aplikace automaticky nevstupujeme. */
+        if (profile && !isRecovery) enterApp(profile);
+        else if (!isRecovery) applyHashRoute();
       });
+    } else {
+      applyHashRoute();
     }
   }
 

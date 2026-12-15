@@ -3,17 +3,105 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>QR-Čtečka – inventura majetku</title>
-<meta name="description" content="Webová aplikace pro inventuru majetku: import seznamu, QR štítky na A4 archy, skupinový QR a inventura mobilem bez instalace." />
+<title>Inventura online – QR inventura majetku pro účetní a účetní firmy</title>
+<meta name="description" content="Webová aplikace pro inventuru majetku: import seznamu z Excelu, QR štítky na A4, skupinový QR a skenování mobilem bez instalace. Vhodné pro účetní, účetní firmy i OSVČ. Začněte zdarma." />
+<meta name="keywords" content="inventura majetku, QR inventura, inventarizace majetku, evidence majetku, účetní software, inventura pro účetní, QR štítky, skenování majetku mobilem" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="author" content="IQ Datel Systems s.r.o." />
+<link rel="canonical" href="https://inventura.online/" />
 <meta name="theme-color" content="#0b1220" />
+
+<!-- Veřejné demo: Google tag (GA4) je zapnutý jen na produkčním webu. -->
+
+<!-- Open Graph (Facebook, LinkedIn, …) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Inventura online" />
+<meta property="og:locale" content="cs_CZ" />
+<meta property="og:url" content="https://inventura.online/" />
+<meta property="og:title" content="Inventura online – QR inventura majetku pro účetní a účetní firmy" />
+<meta property="og:description" content="Import seznamu, QR štítky na A4 a inventura mobilem bez instalace. Pro účetní, účetní firmy i OSVČ. Začněte zdarma." />
+<meta property="og:image" content="https://inventura.online/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Inventura online – QR inventura majetku" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Inventura online – QR inventura majetku" />
+<meta name="twitter:description" content="Import seznamu, QR štítky na A4 a inventura mobilem bez instalace. Pro účetní, účetní firmy i OSVČ." />
+<meta name="twitter:image" content="https://inventura.online/og-image.png" />
+
+<!-- Strukturovaná data (SEO) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://inventura.online/#organizace",
+      "name": "IQ Datel Systems s.r.o.",
+      "url": "https://inventura.online/",
+      "email": "info@inventura.online",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Pražská 1622/61",
+        "addressLocality": "Čáslav-Nové Město",
+        "postalCode": "286 01",
+        "addressCountry": "CZ"
+      },
+      "identifier": { "@type": "PropertyValue", "name": "IČO", "value": "21342377" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://inventura.online/#web",
+      "url": "https://inventura.online/",
+      "name": "Inventura online",
+      "inLanguage": "cs",
+      "publisher": { "@id": "https://inventura.online/#organizace" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://inventura.online/#aplikace",
+      "name": "Inventura online",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web (prohlížeč)",
+      "url": "https://inventura.online/",
+      "inLanguage": "cs",
+      "description": "Webová aplikace pro inventuru majetku: import seznamu, QR štítky na A4, skupinový QR a skenování mobilem bez instalace.",
+      "featureList": [
+        "Import seznamu majetku (CSV/XLSX)",
+        "Tisk QR štítků na A4",
+        "Skupinový QR kód pro celou místnost",
+        "Inventura mobilem kamerou",
+        "Schvalování a PDF protokol",
+        "Export do Excelu a veřejné API"
+      ],
+      "publisher": { "@id": "https://inventura.online/#organizace" },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CZK",
+        "description": "Tarif zdarma (do 10 kusů majetku)",
+        "url": "https://inventura.online/#cenik"
+      }
+    }
+  ]
+}
+</script>
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%2334d399' text-anchor='middle'%3EQR%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%2334d399' text-anchor='middle'%3EQR%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
 <script src="config.js"></script>
 <!-- Veřejné demo: hodnoty Supabase jsou přímo v config.js (config.local.js se nepoužívá). -->
+<script src="lib/captcha.js"></script>
+<script src="lib/landing.js"></script>
 <script src="lib/ico.js"></script>
 <script src="lib/import.js"></script>
 <script src="lib/labels.js"></script>
 <script src="lib/printing.js"></script>
 <script src="lib/field.js"></script>
+<script src="lib/pdffont.js"></script>
 <script src="lib/protokol.js"></script>
 <script src="lib/exportlib.js"></script>
 <script src="lib/prehled.js"></script>
@@ -29,7 +117,9 @@
 <script src="lib/integrace.js"></script>
 <script src="lib/archiv.js"></script>
 <script src="lib/ares.js"></script>
+<script src="lib/entity.js"></script>
 <script src="lib/seznam.js"></script>
+<script src="lib/inventarizace.js"></script>
 <script src="lib/stitky.js"></script>
 <script src="lib/teren.js"></script>
 <script src="lib/registrace.js"></script>
@@ -38,6 +128,11 @@
 <script src="lib/tym.js"></script>
 <script src="lib/sso.js"></script>
 <script src="lib/rfid.js"></script>
+<script src="lib/majetek.js"></script>
+<script src="lib/podpis.js"></script>
+<script src="lib/predavaci-protokol.js"></script>
+<script src="lib/zapujcky.js"></script>
+<script src="lib/revize.js"></script>
 <script src="lib/vyuctovani.js"></script>
 <script src="lib/provize.js"></script>
 <script src="lib/doucneni.js"></script>
@@ -45,18 +140,556 @@
 <body>
 
 <noscript>
-  <div class="noscript">QR-Čtečka potřebuje JavaScript. Povolte ho prosím v prohlížeči.</div>
+  <div class="noscript">Inventura online potřebuje JavaScript. Povolte ho prosím v prohlížeči.</div>
 </noscript>
 
-<!-- ============================ PŘIHLÁŠENÍ ============================ -->
-<section id="loginView" class="login-view">
+<!-- ========================= BUSINESS WEB (ÚVOD) ========================= -->
+<section id="landingView" class="landing">
+
+  <!-- Moderní ikony (jednotný styl) – tahové, přebírají barvu textu -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="ico-import" viewBox="0 0 24 24">
+      <path d="M12 3v10M8.5 9.5 12 13l3.5-3.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </symbol>
+    <symbol id="ico-qr" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1.6"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.6"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.6"/>
+      <path d="M14 14h2.6v2.6H14zM19.4 14v2.4M14 19.4h2.6M19.4 19.4h.6"/>
+    </symbol>
+    <symbol id="ico-scan" viewBox="0 0 24 24">
+      <path d="M3 8.5V6a2.5 2.5 0 0 1 2.5-2.5H8M16 3.5h2.5A2.5 2.5 0 0 1 21 6v2.5M21 15.5V18a2.5 2.5 0 0 1-2.5 2.5H16M8 20.5H5.5A2.5 2.5 0 0 1 3 18v-2.5"/>
+      <path d="M7 12h10"/>
+    </symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.4 2.6 2.6 5-5.4"/>
+    </symbol>
+    <symbol id="ico-export" viewBox="0 0 24 24">
+      <path d="M12 16V6M8.5 9.5 12 6l3.5 3.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </symbol>
+    <symbol id="ico-company" viewBox="0 0 24 24">
+      <path d="M3 21h18M5.5 21V4.8a1.3 1.3 0 0 1 1.3-1.3h6.4a1.3 1.3 0 0 1 1.3 1.3V21"/>
+      <path d="M14.5 21V10.6h3.7a1.3 1.3 0 0 1 1.3 1.3V21M8.5 7h3M8.5 10.5h3M8.5 14h3M8.5 17.5h3"/>
+    </symbol>
+    <symbol id="ico-shield" viewBox="0 0 24 24">
+      <path d="M12 3.2 19 6v6c0 4.4-3 7.6-7 8.8-4-1.2-7-4.4-7-8.8V6z"/>
+      <path d="m9 12 2.2 2.2L15.2 10"/>
+    </symbol>
+    <symbol id="ico-camera" viewBox="0 0 24 24">
+      <path d="M4 8.2h3l1.4-2.2h7.2L17 8.2h3a1.3 1.3 0 0 1 1.3 1.3v8.2A1.3 1.3 0 0 1 20 19H4a1.3 1.3 0 0 1-1.3-1.3V9.5A1.3 1.3 0 0 1 4 8.2z"/>
+      <circle cx="12" cy="13.6" r="3.2"/>
+    </symbol>
+    <symbol id="ico-bell" viewBox="0 0 24 24">
+      <path d="M6.2 9.5a5.8 5.8 0 1 1 11.6 0c0 3.8 1.4 5.2 1.4 5.2H4.8s1.4-1.4 1.4-5.2z"/>
+      <path d="M10.3 18.2a1.8 1.8 0 0 0 3.4 0"/>
+    </symbol>
+    <symbol id="ico-receipt" viewBox="0 0 24 24">
+      <path d="M6 3.2h12V21l-3-1.8-3 1.8-3-1.8L6 21z"/>
+      <path d="M9.2 8.2h5.6M9.2 12h5.6M9.2 15.4h3.4"/>
+    </symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8.2" r="3.6"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/>
+    </symbol>
+    <symbol id="ico-tablet" viewBox="0 0 24 24">
+      <rect x="4.5" y="2.8" width="15" height="18.4" rx="2.2"/>
+      <path d="M10.6 18.4h2.8"/>
+    </symbol>
+    <symbol id="ico-clipboard" viewBox="0 0 24 24">
+      <path d="M9 4.2H7.4A1.4 1.4 0 0 0 6 5.6v13.8a1.4 1.4 0 0 0 1.4 1.4h9.2a1.4 1.4 0 0 0 1.4-1.4V5.6a1.4 1.4 0 0 0-1.4-1.4H15"/>
+      <rect x="9" y="2.6" width="6" height="3.2" rx="1.2"/>
+      <path d="m9.6 13 1.8 1.8 3.4-3.6"/>
+    </symbol>
+  </svg>
+
+  <header class="landing-nav">
+    <div class="landing-nav-inner">
+      <a class="landing-brand" href="#uvod">
+        <span class="logo">QR</span>
+        <span class="landing-brand-text">
+          <b>Inventura online</b>
+          <small>inventura majetku</small>
+        </span>
+      </a>
+
+      <nav class="landing-menu" aria-label="Hlavní navigace">
+        <a href="#funkce">Funkce</a>
+        <a href="#cenik">Ceník</a>
+        <a href="#registrace">Registrace</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+
+      <div class="landing-actions">
+        <button type="button" id="btnGoLogin" class="btn ghost">Přihlásit se</button>
+        <a class="btn primary" href="#registrace">Vyzkoušet zdarma</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="uvod">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Pro účetní a účetní firmy</span>
+        <h1>Inventura majetku klientů hotová za jedno odpoledne</h1>
+        <p class="hero-lead">
+          Nahrajte seznam majetku, vytiskněte QR štítky na běžné A4 archy a v terénu
+          ověřte celou místnost jedním skenem z mobilu. Bez instalace, bez hardwaru
+          a bez ručního přepisování do Excelu.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn primary big" href="#registrace">Založit účet</a>
+          <a class="btn ghost big" href="#cenik">Zobrazit ceník</a>
+        </div>
+
+        <ul class="hero-points">
+          <li><b>Skupinový QR</b><span>jeden sken ověří celou místnost</span></li>
+          <li><b>Více firem pod jedním účtem</b><span>ideální pro účetní kancelář</span></li>
+          <li><b>Export do Excelu i PDF protokol</b><span>podklad pro audit a převzetí</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-head">
+          <span class="dot"></span>
+          <span data-mode-label>Kontroluji konfiguraci…</span>
+        </div>
+        <ol class="hero-steps">
+          <li><span class="step-num">1</span><div><b>Import seznamu</b><small>CSV/XLSX nebo ruční zadání</small></div></li>
+          <li><span class="step-num">2</span><div><b>Tisk QR štítků</b><small>skupiny i jednotlivé kusy</small></div></li>
+          <li><span class="step-num">3</span><div><b>Inventura mobilem</b><small>skenování kamerou v terénu</small></div></li>
+          <li><span class="step-num">4</span><div><b>Schválení a export</b><small>protokol, Excel, archiv</small></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section alt" id="funkce">
+    <h2>Co všechno umí</h2>
+    <p class="section-lead">Vše, co při inventuře majetku potřebujete – na jednom místě.</p>
+    <div class="cards-4">
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-import"/></svg></span>
+        <h3>Import seznamu</h3>
+        <p>CSV/XLSX nebo ruční zadání, kontrola duplicit a entit.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-qr"/></svg></span>
+        <h3>QR štítky na A4</h3>
+        <p>Katalogové i skupinové štítky na běžné archy A4.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-scan"/></svg></span>
+        <h3>Inventura mobilem</h3>
+        <p>Skenování kamerou bez instalace, funguje i offline.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-check"/></svg></span>
+        <h3>Schválení a kontrola</h3>
+        <p>Přehled rozdílů a schválení výsledku účetní či majitelem.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-export"/></svg></span>
+        <h3>Exporty a protokol</h3>
+        <p>Excel, PDF protokol, JSON záloha a veřejné API.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-company"/></svg></span>
+        <h3>Více firem a tým</h3>
+        <p>Jeden účet pro více klientů, role a pozvánky do týmu.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-shield"/></svg></span>
+        <h3>Bezpečnost a audit</h3>
+        <p>Data v EU, 2FA, ochrana proti robotům a audit změn.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-bell"/></svg></span>
+        <h3>Hlídání termínů</h3>
+        <p>E-mailová oznámení na inventuru, schválení i chybějící kusy.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section" id="sprava-majetku">
+    <h2>Majetek pod kontrolou celý rok</h2>
+    <p class="section-lead">Inventurou to nekončí. Stejný QR štítek poslouží i pro zápůjčky a revize – od tarifu Malá organizace.</p>
+    <div class="cards-4">
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-qr"/></svg></span>
+        <h3>Karta majetku</h3>
+        <p>Kusy z inventury převezmete jedním kliknutím. Karta drží fotky, hodnotu, umístění i historii.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-company"/></svg></span>
+        <h3>Zápůjčky s podpisem</h3>
+        <p>Kdo má jaký notebook nebo nářadí. Podpis na mobilu a předávací protokol v PDF.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-check"/></svg></span>
+        <h3>Revize a povinnosti</h3>
+        <p>Elektrorevize, STK, hasicí přístroje i školení BOZP s historií a uloženými zprávami.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-bell"/></svg></span>
+        <h3>Upozornění včas</h3>
+        <p>Souhrnný e-mail, než termín vyprší, a připomenutí, dokud není splněno.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section" id="jak-to-funguje">
+    <h2>Jak to funguje</h2>
+    <p class="section-lead">Od seznamu k podepsanému protokolu ve čtyřech krocích.</p>
+    <div class="steps-row">
+      <article class="step-box">
+        <div class="step-photo">
+          <img src="img/dokumenty.jpg" alt="Příprava seznamu majetku" loading="lazy" />
+          <span class="step-badge">1</span>
+        </div>
+        <h3>Připravte seznam</h3>
+        <p>Import z Excelu nebo ruční zadání. Rozdělte majetek do entit a skupin.</p>
+      </article>
+      <article class="step-box">
+        <div class="step-photo">
+          <img src="img/majetek.jpg" alt="Označování majetku QR štítky" loading="lazy" />
+          <span class="step-badge">2</span>
+        </div>
+        <h3>Vytiskněte štítky</h3>
+        <p>QR štítky na A4 archy. Skupinový kód stačí jeden na místnost.</p>
+      </article>
+      <article class="step-box">
+        <div class="step-photo">
+          <img src="img/inventura.jpg" alt="Inventura v terénu" loading="lazy" />
+          <span class="step-badge">3</span>
+        </div>
+        <h3>Projděte terén</h3>
+        <p>Mobil nebo tablet, skenování kamerou. Funguje i offline.</p>
+      </article>
+      <article class="step-box">
+        <div class="step-photo">
+          <img src="img/reporty.jpg" alt="Schválení a export výsledků" loading="lazy" />
+          <span class="step-badge">4</span>
+        </div>
+        <h3>Schvalte a vyexportujte</h3>
+        <p>Kontrola rozdílů, schválení, PDF protokol a Excel pro účetnictví.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section" id="pro-koho">
+    <h2>Postavené pro práci s majetkem klientů</h2>
+    <p class="section-lead">Ať inventuru děláte pro klienta, nebo pro vlastní firmu.</p>
+    <div class="cards-3">
+      <article class="info-card photo-card">
+        <div class="info-photo"><img src="img/tym.jpg" alt="Účetní tým při společné práci" loading="lazy" /></div>
+        <div class="info-body">
+          <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-receipt"/></svg></span>
+          <h3>Účetní firmy a poradci</h3>
+          <p>Správa majetku více klientů pod jedním účtem, přehled zakázek, archiv dokončených
+             inventur a exporty pro účetnictví i audit.</p>
+        </div>
+      </article>
+      <article class="info-card photo-card">
+        <div class="info-photo"><img src="img/ucetni.jpg" alt="Účetní s kalkulačkou a notebookem" loading="lazy" /></div>
+        <div class="info-body">
+          <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-company"/></svg></span>
+          <h3>Interní účetní a správci majetku</h3>
+          <p>Rychlá inventura budov, dílen a skladů. Role pro účetní i inventarizátory,
+             schvalování výsledků a dohledatelný audit změn.</p>
+        </div>
+      </article>
+      <article class="info-card photo-card">
+        <div class="info-photo"><img src="img/prace.jpg" alt="Práce na notebooku" loading="lazy" /></div>
+        <div class="info-body">
+          <span class="info-icon" aria-hidden="true"><svg class="ico"><use href="#ico-user"/></svg></span>
+          <h3>OSVČ a menší firmy</h3>
+          <p>Začněte zdarma do 10 kusů majetku. Bez instalace, bez školení –
+             stačí mobil a tiskárna na štítky.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="photo-band" aria-label="Inventura v praxi">
+    <img src="img/spoluprace.jpg" alt="Tým účetní firmy při plánování inventury" loading="lazy" />
+    <div class="photo-band-inner">
+      <span class="eyebrow">Pro účetní firmy a poradce</span>
+      <h2>Zvládněte inventury všech klientů v jedné sezóně</h2>
+      <p>Jeden účet, více firem podle tarifu a přehled o tom, co je hotové a co ještě čeká.</p>
+      <a class="btn primary big" href="#registrace">Založit účet</a>
+    </div>
+  </section>
+
+  <section class="landing-section alt" id="cenik">
+    <h2>Ceník</h2>
+    <p class="section-lead">
+      Začněte zdarma a plaťte až ve chvíli, kdy vám aplikace šetří čas.
+      Ceny jsou bez DPH a tarif můžete kdykoli změnit.
+    </p>
+
+    <div class="price-tabs-row">
+      <div class="price-tabs" role="tablist" aria-label="Typ tarifu">
+        <button type="button" class="price-tab active" data-price-tab="b2b" role="tab">Firmy a účetní (B2B)</button>
+        <button type="button" class="price-tab" data-price-tab="b2c" role="tab">Jednotlivci a OSVČ (B2C)</button>
+      </div>
+    </div>
+
+    <div id="priceGrid" class="price-grid" aria-live="polite">
+      <p class="muted small">Načítám ceník…</p>
+    </div>
+
+    <p class="price-note">
+      Všechny tarify zahrnují QR štítky, mobilní inventuru, exporty i PDF protokol.
+      Vyšší tarify přidávají zápůjčky a revize, více firem, tým, API a delší archivaci.
+    </p>
+
+    <div class="service-card" id="sluzba">
+      <div class="service-copy">
+        <span class="eyebrow">Služba navíc</span>
+        <h3>Inventuru provedeme za vás</h3>
+        <p>
+          Nemáte na inventuru kapacitu? Náš tým přijede, označí majetek QR štítky
+          a provede fyzickou inventuru včetně protokolu. Ideální pro jednorázové
+          zakázky i pro účetní firmy, které chtějí službu nabídnout svým klientům.
+        </p>
+        <ul class="service-list">
+          <li>Fyzická inventura na místě naším týmem</li>
+          <li>Označení majetku QR štítky a zaměření skenu</li>
+          <li>Výsledky a PDF protokol předáme v aplikaci</li>
+        </ul>
+      </div>
+
+      <div class="service-side">
+        <span class="service-price">Individuální cena</span>
+        <p class="muted small">Cenu stanovíme podle rozsahu majetku, počtu lokalit a termínu.</p>
+        <button type="button" class="btn primary big" data-service-cta="onsite">Chci nabídku na inventuru</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section cta-band" id="poptavka">
+    <div class="cta-band-inner">
+      <div>
+        <h2>Nejste si jistí, který tarif?</h2>
+        <p>Nechte nám e-mail a ozveme se s doporučením na míru – bez závazků.</p>
+      </div>
+
+      <form id="leadForm" class="cta-form" novalidate>
+        <label class="field grow">
+          <span class="field-label">Váš e-mail</span>
+          <input id="leadEmail" type="email" name="email" autocomplete="email" placeholder="jmeno@firma.cz" required />
+        </label>
+        <button type="submit" class="btn primary big">Chci zpětný kontakt</button>
+        <input id="leadHp" type="text" name="company_website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      </form>
+
+      <p id="leadInfo" class="cta-note"></p>
+    </div>
+  </section>
+
+
+  <section class="landing-section" id="registrace">
+    <h2>Registrace</h2>
+    <p class="section-lead">
+      Vyberte, zda chcete účet pro firmu (B2B), nebo jako jednotlivec / OSVČ (B2C),
+      a zvolte tarif. Ozveme se a účet vám založíme – nebo si níže založte
+      <b>účet zdarma okamžitě</b>.
+    </p>
+
+    <form id="regRequestForm" class="reg-request" novalidate>
+      <div class="row" role="radiogroup" aria-label="Typ účtu">
+        <label class="field radio">
+          <input type="radio" name="reqType" value="b2b" checked />
+          <span>Firma (B2B) – s IČO a firemní doménou</span>
+        </label>
+        <label class="field radio">
+          <input type="radio" name="reqType" value="b2c" />
+          <span>Jednotlivec / OSVČ (B2C)</span>
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Mám zájem o</span>
+        <select id="reqService">
+          <option value="software">Software – budu inventarizovat sám (samoobslužně)</option>
+          <option value="onsite">Inventura na klíč – provedete ji vy (individuální cena)</option>
+          <option value="both">Obě varianty – poraďte mi, co se hodí</option>
+        </select>
+      </label>
+
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">Zvolený tarif</span>
+          <select id="reqPlan"><option value="">— vyberte tarif —</option></select>
+        </label>
+        <label class="field grow">
+          <span class="field-label">Jméno a příjmení</span>
+          <input id="reqName" autocomplete="name" placeholder="Jan Novák" />
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">Firma (nepovinné)</span>
+          <input id="reqCompany" autocomplete="organization" placeholder="Firma s.r.o." />
+        </label>
+        <label class="field">
+          <span class="field-label">IČO (nepovinné)</span>
+          <input id="reqIco" inputmode="numeric" autocomplete="off" placeholder="27074358" />
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">E-mail</span>
+          <input id="reqEmail" type="email" autocomplete="email" placeholder="jmeno@firma.cz" required />
+        </label>
+        <label class="field grow">
+          <span class="field-label">Telefon (nepovinné)</span>
+          <input id="reqPhone" autocomplete="tel" placeholder="+420 …" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Poznámka (nepovinné)</span>
+        <textarea id="reqMessage" rows="3" placeholder="Kolik majetku budete inventarizovat? Kolik firem (klientů) plánujete?"></textarea>
+      </label>
+
+      <p id="reqError" class="login-error hidden"></p>
+      <p id="reqInfo" class="cta-note"></p>
+
+      <div class="row right">
+        <button type="button" id="btnFreeSignup" class="btn ghost">Založit účet zdarma</button>
+        <button type="submit" class="btn primary big">Odeslat registraci</button>
+      </div>
+      <input id="reqHp" type="text" name="company_website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    </form>
+  </section>
+
+  <section class="landing-section alt" id="kontakt">
+    <h2>Kontakt</h2>
+    <p class="section-lead">Máte dotaz k aplikaci, napojení nebo fakturaci? Napište nám.</p>
+
+    <div class="contact-grid">
+      <form id="contactForm" class="contact-form" novalidate>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Jméno</span>
+            <input id="contactName" autocomplete="name" placeholder="Jan Novák" />
+          </label>
+          <label class="field grow">
+            <span class="field-label">E-mail</span>
+            <input id="contactEmail" type="email" autocomplete="email" placeholder="jmeno@firma.cz" required />
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Mám zájem o</span>
+          <select id="contactService">
+            <option value="software">Software (samoobslužná inventura)</option>
+            <option value="onsite">Inventura na klíč (provede ji váš tým)</option>
+            <option value="support">Podpora / jiný dotaz</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Zpráva</span>
+          <textarea id="contactMessage" rows="5" placeholder="S čím vám můžeme pomoci?" required></textarea>
+        </label>
+        <p id="contactError" class="login-error hidden"></p>
+        <p id="contactInfo" class="cta-note"></p>
+        <div class="row right">
+          <button type="submit" class="btn primary">Odeslat zprávu</button>
+        </div>
+        <input id="contactHp" type="text" name="company_website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      </form>
+
+      <aside class="contact-aside">
+        <h3>Inventura online</h3>
+        <ul class="contact-list">
+          <li><span aria-hidden="true">✉️</span> <a href="mailto:info@inventura.online">info@inventura.online</a></li>
+          <li><span aria-hidden="true">🌐</span> <a href="https://inventura.online">inventura.online</a></li>
+          <li><span aria-hidden="true">🏢</span> IQ Datel Systems s.r.o., IČO 21342377<br />
+            <span class="muted small">Pražská 1622/61, Čáslav-Nové Město, 286 01 Čáslav</span></li>
+        </ul>
+        <p class="muted small">Odpovídáme zpravidla do jednoho pracovního dne.</p>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="landing-foot">
+    <div class="landing-foot-inner">
+      <div>
+        <span class="logo">QR</span>
+        <b>Inventura online</b>
+        <p class="muted small">Aplikace nejen pro účetní od <a href="https://www.iqhelp.cz" target="_blank" rel="noopener noreferrer">IQ Help</a></p>
+      </div>
+      <nav class="foot-nav" aria-label="Odkazy v patičce">
+        <a href="#funkce">Funkce</a>
+        <a href="#cenik">Ceník</a>
+        <a href="#registrace">Registrace</a>
+        <a href="#kontakt">Kontakt</a>
+        <a href="legal/obchodni-podminky.html" data-legal="obchodni-podminky">Obchodní podmínky</a>
+        <a href="legal/ochrana-osobnich-udaju.html" data-legal="ochrana-osobnich-udaju">Ochrana osobních údajů</a>
+        <a href="legal/cookies.html" data-legal="cookies">Cookies</a>
+        <button type="button" class="link" data-cookie-consent="settings">Nastavení cookies</button>
+      </nav>
+      <p class="muted small">© <span id="landingYear">2026</span> IQ Datel Systems s.r.o. · IČO 21342377</p>
+    </div>
+  </footer>
+
+</section>
+
+
+<!-- ===================== PRÁVNÍ DOKUMENT (uvnitř webu) ===================== -->
+<section id="legalView" class="legal-view hidden">
+  <header class="landing-nav">
+    <div class="landing-nav-inner">
+      <a class="landing-brand" href="#uvod" data-legal-home>
+        <span class="logo">QR</span>
+        <span class="landing-brand-text">
+          <b>Inventura online</b>
+          <small>inventura majetku</small>
+        </span>
+      </a>
+
+      <nav class="landing-menu" aria-label="Hlavní navigace">
+        <a href="#funkce" data-legal-home>Funkce</a>
+        <a href="#cenik" data-legal-home>Ceník</a>
+        <a href="#registrace" data-legal-home>Registrace</a>
+        <a href="#kontakt" data-legal-home>Kontakt</a>
+      </nav>
+
+      <div class="landing-actions">
+        <button type="button" class="btn ghost" data-legal-home>← Zpět na úvod</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="legal-wrap">
+    <nav class="legal-nav" aria-label="Právní dokumenty">
+      <a href="legal/obchodni-podminky.html" data-legal="obchodni-podminky">Obchodní podmínky</a>
+      <a href="legal/ochrana-osobnich-udaju.html" data-legal="ochrana-osobnich-udaju">Ochrana osobních údajů</a>
+      <a href="legal/cookies.html" data-legal="cookies">Cookies</a>
+    </nav>
+
+    <article id="legalContent" class="legal-content">
+      <p class="muted small">Načítám dokument…</p>
+    </article>
+
+    <p class="legal-back">
+      <button type="button" class="link" data-legal-home>← Zpět na úvodní stránku</button>
+    </p>
+  </div>
+</section>
+
+
+<section id="loginView" class="login-view hidden">
   <div class="login-shell">
 
     <aside class="login-hero">
       <div class="hero-top">
         <div class="logo logo-lg">QR</div>
         <div>
-          <h1>QR-Čtečka</h1>
+          <h1>Inventura online</h1>
           <p>Inventura majetku</p>
         </div>
       </div>
@@ -75,7 +708,7 @@
 
       <div class="hero-foot">
         <span class="dot"></span>
-        <span id="modeLabel">Kontroluji konfiguraci…</span>
+        <span data-mode-label>Kontroluji konfiguraci…</span>
       </div>
     </aside>
 
@@ -98,12 +731,20 @@
 
       <p id="loginError" class="login-error hidden"></p>
 
+      <div id="approvalBox" class="card banner-info hidden" role="status">
+        <h3>Účet čeká na schválení</h3>
+        <p id="approvalText">—</p>
+        <p class="small muted">Až účet schválíme, přihlaste se prosím znovu.</p>
+      </div>
+
       <div id="ssoLoginBox" class="hidden">
         <button type="button" id="btnSsoLogin" class="btn ghost big">
           Přihlásit se firemním účtem (SSO) <span aria-hidden="true">🏢</span>
         </button>
         <p id="ssoLoginHint" class="login-note small"></p>
       </div>
+
+      <div id="captchaLogin" class="captcha hidden"></div>
 
       <button type="submit" class="btn primary big">Přihlásit se <span aria-hidden="true">→</span></button>
 
@@ -113,9 +754,18 @@
       </p>
 
       <p class="login-foot">
+        <button type="button" id="btnBackHome" class="link">← Zpět na úvodní stránku</button>
+      </p>
+
+      <p class="login-foot">
         <button type="button" id="btnRegister" class="link">Registrace firmy (B2B) nebo jednotlivce (B2C)</button>
         <button type="button" id="btnForgot" class="link">Zapomenuté heslo</button>
-        <span class="muted small">FR-01 … FR-07, FR-74 … FR-77</span>
+      </p>
+
+      <p class="login-foot legal-links">
+        <a class="link" href="legal/obchodni-podminky.html" data-legal="obchodni-podminky">Obchodní podmínky</a>
+        <a class="link" href="legal/ochrana-osobnich-udaju.html" data-legal="ochrana-osobnich-udaju">Ochrana osobních údajů</a>
+        <a class="link" href="legal/cookies.html" data-legal="cookies">Cookies</a>
       </p>
     </form>
   </div>
@@ -129,12 +779,12 @@
     <div class="brand">
       <div class="logo">QR</div>
       <div class="brand-text">
-        <h1>QR-Čtečka</h1>
+        <h1>Inventura online</h1>
         <div class="company-row">
           <select id="companySwitch" class="company-switch hidden" title="Přepnout firmu"></select>
           <p id="companyName">—</p>
-          <button id="btnAddCompany" class="btn ghost small hidden" type="button"
-                  title="Přidat další firmu pod tento účet (FR-55)">+ Firma</button>
+          <button id="btnAddEntity" class="btn ghost small hidden" type="button"
+                  title="Přidat entitu – oddělení, budova, provoz nebo pobočka">Přidat entitu</button>
         </div>
       </div>
     </div>
@@ -165,17 +815,22 @@
         </button>
         <button class="tab tab-step" data-tab="inventura" role="tab">
           <span class="tab-num" aria-hidden="true">3</span>
-          <span class="tab-text"><b>Skenování</b><small>inventura v terénu</small></span>
+          <span class="tab-text"><b>Inventura</b><small>skenování v terénu</small></span>
         </button>
-        <button class="tab tab-step hidden" data-tab="prehled" id="tabBtnPrehled" role="tab">
+        <button class="tab tab-step" data-tab="inventarizace" id="tabBtnInventarizace" role="tab">
           <span class="tab-num" aria-hidden="true">4</span>
-          <span class="tab-text"><b>Dokončení</b><small>přehled a audit</small></span>
+          <span class="tab-text"><b>Schválení</b><small>výpis a export</small></span>
+        </button>
+        <button class="tab tab-step tab-module hidden" data-tab="majetek" id="tabBtnMajetek" role="tab">
+          <span class="tab-num" aria-hidden="true">📦</span>
+          <span class="tab-text"><b>Majetek</b><small>karty, zápůjčky, revize</small></span>
         </button>
       </div>
 
       <details class="nav-more" id="navMore">
         <summary class="nav-more-trigger"><span aria-hidden="true">⚙️</span> Nastavení</summary>
         <div class="nav-more-menu" role="tablist" aria-label="Nastavení a správa">
+          <button class="tab hidden" data-tab="prehled" id="tabBtnPrehled" role="tab"><span aria-hidden="true">📊</span> Přehled a audit</button>
           <button class="tab hidden" data-tab="archiv" id="tabBtnArchiv" role="tab"><span aria-hidden="true">🗄️</span> Archiv</button>
           <button class="tab hidden" data-tab="klienti" id="tabBtnKlienti" role="tab"><span aria-hidden="true">🧑‍💼</span> Klienti</button>
           <button class="tab hidden" data-tab="provize" id="tabBtnProvize" role="tab"><span aria-hidden="true">💰</span> Provize</button>
@@ -189,6 +844,13 @@
   </nav>
 
   <main>
+    <!-- Chybová řádka (upravaFaziCline.md): chyby se zobrazují zde (text lze
+         označit a zkopírovat), nikoli v popupu. -->
+    <div id="errorLine" class="error-line hidden" role="alert">
+      <span id="errorText" class="error-text"></span>
+      <button id="errorClose" class="btn ghost small" type="button">Zavřít</button>
+    </div>
+
     <div id="ssoPendingBox" class="card banner-info hidden">
       <div class="card-head">
         <span class="step">🏢</span>
@@ -204,12 +866,50 @@
 
     <section id="tab-seznam" class="panel active">
 
+      <div class="card" id="entityCard">
+        <div class="card-head">
+          <span class="step" aria-hidden="true">🏢</span>
+          <div>
+            <h2>Entita</h2>
+            <p>Entita je oddělení, budova, provoz, pobočka nebo jiná organizační jednotka.
+               Každá inventura patří pod některou entitu.</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Aktuální entita</span>
+            <select id="entitySelect"></select>
+          </label>
+          <button id="btnEntityAdd" class="btn" type="button">Přidat entitu</button>
+        </div>
+        <div class="row hidden" id="entityForm">
+          <label class="field grow">
+            <span class="field-label">Název entity</span>
+            <input id="entityName" placeholder="např. Budova A / Sklad / Pobočka Brno" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Typ</span>
+            <select id="entityKind"></select>
+          </label>
+          <button id="btnEntitySave" class="btn primary" type="button">Vytvořit entitu</button>
+        </div>
+        <p id="entityInfo" class="muted small">—</p>
+        <div id="entityEmpty" class="banner-info hidden">
+          <p>Zatím nemáte žádnou entitu. Entita představuje oddělení, budovu, provoz,
+             pobočku nebo jinou organizační jednotku ve vaší firmě – inventuru lze založit
+             jen pod existující entitou.</p>
+          <div class="row">
+            <button id="btnEntityCreate" class="btn primary" type="button">Vytvořit entitu</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <span class="step">1</span>
           <div>
             <h2>Inventura</h2>
-            <p>Vyberte inventuru nebo založte novou (FR-17)</p>
+            <p>Vyberte inventuru nebo založte novou</p>
           </div>
         </div>
         <div class="row">
@@ -227,6 +927,12 @@
           </label>
           <button id="btnNewInv" class="btn" type="button">Založit inventuru</button>
         </div>
+        <div class="row">
+          <button id="btnInvRename" class="btn ghost" type="button">Změnit název</button>
+          <button id="btnInvReady" class="btn ghost" type="button">Označit k inventarizaci</button>
+          <button id="btnInvClone" class="btn ghost" type="button">Uložit jako nový seznam</button>
+          <button id="btnInvToLabels" class="btn primary" type="button">Vytvořit štítky →</button>
+        </div>
         <p id="invInfo" class="muted small">—</p>
       </div>
 
@@ -235,7 +941,7 @@
           <span class="step">2</span>
           <div>
             <h2>Import ze souboru</h2>
-            <p>CSV nebo XLSX podle šablony – mapování sloupců a kontrola řádků (FR-11 … FR-14)</p>
+            <p>CSV nebo XLSX podle šablony – mapování sloupců a kontrola řádků</p>
           </div>
         </div>
         <div class="row">
@@ -247,7 +953,10 @@
           <span id="fileInfo" class="muted small">—</span>
         </div>
 
-        <div class="row">
+        <!-- Předvolba účetního systému a profily mapování jsou dle zadání
+             (upravaFaziCline.md) skryté – mapování se nastaví automaticky
+             podle typu vybraného souboru (oddělovač, hlavičky, předvolba). -->
+        <div class="row hidden">
           <label class="field grow">
             <span class="field-label">Předvolba účetního systému</span>
             <select id="importPreset">
@@ -257,7 +966,7 @@
           <button id="btnImportPreset" class="btn" type="button">Použít předvolbu</button>
         </div>
 
-        <div class="row">
+        <div class="row hidden">
           <label class="field grow">
             <span class="field-label">Profil mapování</span>
             <select id="mapProfile"></select>
@@ -270,13 +979,14 @@
           <button id="btnProfileSave" class="btn ghost" type="button">Uložit</button>
           <button id="btnProfileDelete" class="btn ghost" type="button">Smazat</button>
         </div>
-        <p id="profileInfo" class="muted small">—</p>
+        <p id="profileInfo" class="muted small hidden">—</p>
 
         <div id="mapWrap" class="hidden">
           <h3 class="sub">Mapování sloupců</h3>
           <div id="mapGrid" class="map-grid"></div>
           <div class="row">
             <button id="btnPreview" class="btn" type="button">Zkontrolovat řádky</button>
+            <button id="btnImport" class="btn primary" type="button">Importovat</button>
           </div>
         </div>
 
@@ -284,15 +994,12 @@
           <h3 class="sub">Kontrola před importem</h3>
           <p id="previewInfo" class="muted small"></p>
           <div id="previewErrors" class="err-list"></div>
-          <div class="row">
-            <button id="btnImport" class="btn primary" type="button">Importovat</button>
-          </div>
         </div>
 
         <p id="importResult" class="muted small"></p>
 
         <div id="batchWrap" class="hidden">
-          <h3 class="sub">Poslední dávky importu (lze vrátit)</h3>
+          <h3 class="sub">Historie importů (lze vrátit nebo upravit data)</h3>
           <div id="batchList" class="err-list"></div>
         </div>
       </div>
@@ -302,7 +1009,7 @@
           <span class="step">3</span>
           <div>
             <h2>QR kódy</h2>
-            <p>Přidělení inventárních kódů s náhledem a potvrzením (FR-15, FR-19)</p>
+            <p>Přidělení inventárních kódů s náhledem a potvrzením</p>
           </div>
         </div>
         <div class="row">
@@ -349,6 +1056,63 @@
             </select>
           </label>
         </div>
+
+        <!-- Hromadné úpravy dat jako součást Přehledu majetku (upravaFaziCline.md). -->
+        <details class="bulk-details" id="bulkCard">
+          <summary class="subhead">🔧 Hromadné úpravy dat</summary>
+          <p class="small muted">Úpravy se provedou na celém vybraném seznamu.</p>
+
+          <h3 class="sub">Změna hodnoty celého sloupce</h3>
+          <div class="row">
+            <label class="field">
+              <span class="field-label">Sloupec</span>
+              <select id="bulkColumn">
+                <option value="name">Název</option>
+                <option value="location">Umístění</option>
+                <option value="note">Poznámka</option>
+              </select>
+            </label>
+            <label class="field grow">
+              <span class="field-label">Nová hodnota</span>
+              <input id="bulkValue" placeholder="např. Sklad A" autocomplete="off" />
+            </label>
+            <button id="btnBulkSetColumn" class="btn" type="button">Nastavit sloupec</button>
+          </div>
+
+          <h3 class="sub">Najít a nahradit</h3>
+          <div class="row">
+            <label class="field">
+              <span class="field-label">Sloupec</span>
+              <select id="replaceColumn">
+                <option value="name">Název</option>
+                <option value="location">Umístění</option>
+                <option value="note">Poznámka</option>
+                <option value="code">Kód</option>
+              </select>
+            </label>
+            <label class="field"><span class="field-label">Najít</span><input id="replaceFind" autocomplete="off" /></label>
+            <label class="field"><span class="field-label">Nahradit</span><input id="replaceWith" autocomplete="off" /></label>
+            <button id="btnBulkReplace" class="btn" type="button">Nahradit</button>
+          </div>
+
+          <h3 class="sub">Úprava prefixu</h3>
+          <div class="row">
+            <label class="field">
+              <span class="field-label">Nový prefix</span>
+              <input id="bulkPrefix" maxlength="8" autocomplete="off" />
+            </label>
+            <button id="btnBulkPrefix" class="btn" type="button">Změnit prefix</button>
+          </div>
+
+          <h3 class="sub">Označení položek</h3>
+          <div class="row">
+            <button id="btnBulkForeign" class="btn ghost" type="button">Označit jako cizí majetek</button>
+            <button id="btnBulkLoaned" class="btn ghost" type="button">Označit jako zapůjčený majetek</button>
+            <button id="btnBulkClearFlags" class="btn ghost" type="button">Zrušit označení</button>
+          </div>
+          <p id="bulkInfo" class="muted small">—</p>
+        </details>
+
         <div class="table-wrap">
           <table id="itemsTable">
             <thead>
@@ -368,7 +1132,7 @@
           <span class="step">5</span>
           <div>
             <h2>Skupiny a skupinový QR</h2>
-            <p>Seskupení kusů (místnost, sklad) a vygenerování skupinového QR (FR-22, FR-71)</p>
+            <p>Seskupení kusů (místnost, sklad) a vygenerování skupinového QR</p>
           </div>
         </div>
         <div class="row">
@@ -390,7 +1154,7 @@
         </div>
         <p id="groupInfo" class="muted small">—</p>
 
-        <h3 class="sub">Individuální ověření (FR-70)</h3>
+        <h3 class="sub">Individuální ověření</h3>
         <div class="row">
           <button id="btnMarkIndividual" class="btn ghost" type="button">Označit vybrané</button>
           <button id="btnUnmarkIndividual" class="btn ghost" type="button">Zrušit označení</button>
@@ -401,17 +1165,18 @@
           <button id="btnMarkByValue" class="btn ghost" type="button">Označit podle hodnoty</button>
         </div>
         <p id="individualInfo" class="muted small">
-          Kusy označené pro individuální ověření nelze vložit do skupiny a vyžadují vlastní sken
-          (FR-71, FR-72). Hromadné označení podle hodnoty pracuje s údajem <code>value_czk</code>,
+          Kusy označené pro individuální ověření nelze vložit do skupiny a vyžadují vlastní sken.
+          Hromadné označení podle hodnoty pracuje s údajem <code>value_czk</code>,
           který přichází z účetních exportů.
         </p>
       </div>
 
-      <div class="card" id="rfidCard">
+      <!-- RFID tagy (FR-57) – dle zadání upravaFaziCline.md je tato sekce skrytá. -->
+      <div class="card hidden" id="rfidCard">
         <div class="card-head">
           <span class="step">6</span>
           <div>
-            <h2>RFID tagy (FR-57)</h2>
+            <h2>RFID tagy</h2>
             <p id="rfidInfo">—</p>
           </div>
         </div>
@@ -472,7 +1237,7 @@
           </table>
         </div>
         <p class="small muted">
-          Zobrazeno je nejvýš 200 kusů bez tagu (FR-57).
+          Zobrazeno je nejvýš 200 kusů bez tagu.
         </p>
       </div>
     </section>
@@ -484,16 +1249,22 @@
           <span class="step">1</span>
           <div>
             <h2>Tisk štítků</h2>
-            <p>Dva štítky na kus (SEZNAM / MAJETEK) na A4 archy – PDF s přesnou mřížkou (FR-20, FR-21, FR-25)</p>
+            <p>Dva štítky na kus (SEZNAM / MAJETEK) na A4 archy – PDF s přesnou mřížkou</p>
           </div>
         </div>
         <div class="row">
           <label class="field grow">
             <span class="field-label">Zdroj kusů</span>
             <select id="labelSource">
-              <option value="current">aktuální inventura (záložka Seznam)</option>
-              <option value="archive">dokončená inventura z archivu (FR-26)</option>
+              <option value="ready">seznam označený „k inventarizaci"</option>
+              <option value="current">aktuální inventura (záložka Příprava)</option>
+              <option value="archive">dokončená inventura z archivu</option>
+              <option value="assets">karty majetku (záložka Majetek)</option>
             </select>
+          </label>
+          <label class="field grow hidden" id="labelReadyWrap">
+            <span class="field-label">Seznam k inventarizaci</span>
+            <select id="labelReadySelect"></select>
           </label>
           <label class="field grow hidden" id="labelArchiveWrap">
             <span class="field-label">Archivovaná inventura</span>
@@ -532,6 +1303,8 @@
           <button id="btnLabelPreview" class="btn" type="button">Náhled</button>
           <button id="btnLabelPdf" class="btn primary" type="button">Stáhnout PDF štítků</button>
           <button id="btnCalibration" class="btn ghost" type="button">Kalibrační arch</button>
+          <button id="btnLabelSave" class="btn ghost" type="button">Uložit štítky pro opakovaný tisk</button>
+          <button id="btnLabelToInventory" class="btn" type="button">Provést inventuru →</button>
         </div>
       </div>
 
@@ -551,7 +1324,7 @@
           <span class="step">3</span>
           <div>
             <h2>Skupinové štítky</h2>
-            <p>Jeden QR na místnost – skupina – N kusů (FR-23)</p>
+            <p>Jeden QR na místnost – skupina – N kusů</p>
           </div>
         </div>
         <div id="groupLabelList" class="err-list"></div>
@@ -559,16 +1332,47 @@
           <button id="btnGroupLabelPdf" class="btn primary" type="button">Stáhnout PDF skupinových štítků</button>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2>Uložené štítky pro opakovaný tisk</h2>
+            <p>Vygenerované štítky lze uložit a kdykoli znovu vytisknout</p>
+          </div>
+        </div>
+        <div id="labelSetList" class="err-list"></div>
+      </div>
     </section>
 
     <section id="tab-inventura" class="panel">
 
       <div class="card">
         <div class="card-head">
+          <span class="step" aria-hidden="true">📋</span>
+          <div>
+            <h2>Přehled inventur</h2>
+            <p>Všechny inventury se stavem, datem a entitou – otevřete, zahajte, pokračujte
+               nebo resetujte</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="invOverviewTable">
+            <thead>
+              <tr><th>Inventura</th><th>Stav</th><th>Vytvořeno</th><th>Entita</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="invOverviewBody"></tbody>
+          </table>
+        </div>
+        <p id="invOverviewEmpty" class="muted small hidden">Zatím žádné inventury.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
           <span class="step">1</span>
           <div>
             <h2>Moje inventura</h2>
-            <p>Průběh a zahájení inventury v terénu (FR-28)</p>
+            <p>Průběh a zahájení inventury v terénu</p>
           </div>
         </div>
         <div class="row">
@@ -578,6 +1382,7 @@
           </label>
           <button id="btnFieldStart" class="btn" type="button">Zahájit inventuru</button>
           <button id="btnFieldReload" class="btn ghost" type="button">Obnovit průběh</button>
+          <button id="btnFieldReset" class="btn ghost" type="button">Resetovat inventuru</button>
         </div>
         <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
         <p id="fieldInfo" class="muted small">—</p>
@@ -588,7 +1393,7 @@
           <span class="step">2</span>
           <div>
             <h2>Skenování</h2>
-            <p>Kamera, ruční zadání nebo HID čtečka – skupinový QR označí celou místnost (FR-29 … FR-31)</p>
+            <p>Kamera, ruční zadání nebo HID čtečka – skupinový QR označí celou místnost</p>
           </div>
         </div>
         <div class="row">
@@ -605,6 +1410,12 @@
           <button id="btnScanSubmit" class="btn" type="button">Načíst kód</button>
         </div>
 
+        <div class="row">
+          <span class="pill found">Validováno: <b id="valValid">0</b></span>
+          <span class="pill not_found">Nevalidováno: <b id="valInvalid">0</b></span>
+          <span class="pill pending">Neověřeno: <b id="valUnverified">0</b></span>
+        </div>
+
         <div id="scanBanner" class="banner hidden"></div>
         <div class="row">
           <span id="offlineBadge" class="pill found">Online</span>
@@ -612,36 +1423,78 @@
         </div>
       </div>
 
+      <!-- Průběh naživo jako seznam validovaných a nevalidovaných položek (upravaFaziCline.md). -->
+      <div class="card" id="liveCard">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2>Průběh naživo</h2>
+            <p>Validované a nevalidované položky – obnovuje se samo při každé změně</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <span id="liveBadge" class="pill">—</span>
+          <span id="liveScanners" class="pill">0</span>
+          <span class="muted small">skenujících</span>
+          <button id="liveRefresh" class="btn ghost" type="button">Obnovit</button>
+        </div>
+
+        <p id="liveSummary" class="small">—</p>
+        <p id="livePace" class="small muted"></p>
+        <p id="liveEta" class="small muted"></p>
+        <p id="liveStatus" class="small muted"></p>
+
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Zobrazit</span>
+            <select id="liveFilter">
+              <option value="">vše</option>
+              <option value="valid">validované (nalezené)</option>
+              <option value="invalid">nevalidované (nenalezené)</option>
+              <option value="pending">neověřené</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table id="liveItemsTable">
+            <thead><tr><th>Kód</th><th>Název</th><th>Umístění</th><th>Stav</th><th>Ověření</th></tr></thead>
+            <tbody id="liveItemsBody"></tbody>
+          </table>
+        </div>
+        <p id="liveItemsEmpty" class="muted small hidden">Žádné položky pro zvolený filtr.</p>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <span class="step">2b</span>
           <div>
-            <h2>Foto a dokument k položce</h2>
-            <p>Fotka z mobilu se zmenší na klientu a uloží do úložiště (FR-34)</p>
+            <h2>Foto a dokument k inventuře</h2>
+            <p>Přiložte soubor z telefonu, tabletu nebo PC (foto se zmenší na klientu)</p>
           </div>
         </div>
 
-        <p id="fotoEmpty" class="muted small">Vyberte kus v tabulce skenů nebo v seznamu majetku.</p>
+        <p id="fotoEmpty" class="muted small">Vyberte inventuru (nebo kus v přehledu majetku) a přiložte soubor.</p>
 
         <div id="fotoBody" class="hidden">
           <div class="row">
-            <span class="pill">Kus</span>
+            <span class="pill" id="fotoTargetLabel">Inventura</span>
             <strong id="fotoItemName">—</strong>
             <span id="fotoItemCode" class="muted small">—</span>
           </div>
 
           <div class="row">
             <label class="field grow">
-              <span class="field-label">Fotka nebo dokument (JPEG, PNG, WebP, HEIC, PDF)</span>
-              <input id="fotoFile" type="file" accept="image/*,application/pdf" capture="environment" />
+              <span class="field-label">Soubor (JPEG, PNG, WebP, HEIC, PDF)</span>
+              <input id="fotoFile" type="file" accept="image/*,application/pdf" />
             </label>
             <span id="fotoFileName" class="muted small">—</span>
           </div>
 
           <div class="row">
             <label class="field grow">
-              <span class="field-label">Poznámka k fotce (nepovinná)</span>
-              <input id="fotoNote" placeholder="např. poškozený kryt" autocomplete="off" />
+              <span class="field-label">Popisek (nepovinný)</span>
+              <input id="fotoNote" placeholder="např. stav skladu k 1. 1." autocomplete="off" />
             </label>
             <button id="fotoUploadBtn" class="btn primary" type="button">Nahrát</button>
           </div>
@@ -658,7 +1511,7 @@
           <span class="step">2c</span>
           <div>
             <h2>Přebytek na místě</h2>
-            <p>Kus, který na místě je, ale v seznamu není – kód přidělíme nebo použijeme naskenovaný (FR-35)</p>
+            <p>Kus, který na místě je, ale v seznamu není – kód přidělíme nebo použijeme naskenovaný</p>
           </div>
         </div>
 
@@ -680,7 +1533,7 @@
           </label>
           <label class="checkbox">
             <input id="surplusGenerate" type="checkbox" checked />
-            <span>Přidělit kód automaticky (FR-15)</span>
+            <span>Přidělit kód automaticky</span>
           </label>
         </div>
 
@@ -706,57 +1559,13 @@
         <p id="surplusStatus" class="small muted"></p>
       </div>
 
-      <div class="card" id="liveCard">
-        <div class="card-head">
-          <span class="step">3</span>
-          <div>
-            <h2>Průběh naživo</h2>
-            <p>Kdo, kolik a kde skenuje – obnovuje se samo při každé změně (FR-38, FR-40)</p>
-          </div>
-        </div>
-
-        <div class="row">
-          <span id="liveBadge" class="pill">—</span>
-          <span id="liveScanners" class="pill">0</span>
-          <span class="muted small">skenujících</span>
-          <button id="liveRefresh" class="btn ghost" type="button">Obnovit</button>
-        </div>
-
-        <p id="liveSummary" class="small">—</p>
-        <p id="livePace" class="small muted"></p>
-        <p id="liveEta" class="small muted"></p>
-        <p id="liveStatus" class="small muted"></p>
-
-        <h3 class="subhead">Kdo skenuje</h3>
-        <div class="table-wrap">
-          <table id="liveUsersTable">
-            <thead>
-              <tr>
-                <th>Uživatel</th><th>Role</th><th>Kusů celkem</th>
-                <th>Za posledních 15 min</th><th>Naposledy</th>
-              </tr>
-            </thead>
-            <tbody id="liveUsersBody"></tbody>
-          </table>
-        </div>
-
-        <h3 class="subhead">Kde (po umístěních)</h3>
-        <div class="table-wrap">
-          <table id="livePlacesTable">
-            <thead>
-              <tr><th>Umístění</th><th>Kusů</th><th>Vyhodnoceno</th><th>%</th></tr>
-            </thead>
-            <tbody id="livePlacesBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
+      <!-- Dle zadání (upravaFaziCline.md) skryto – nahrazuje Přehled inventur. -->
+      <div class="card hidden">
         <div class="card-head">
           <span class="step">3</span>
           <div>
             <h2>Fronta skenů (offline)</h2>
-            <p>Skeny uložené bez připojení se doposílají po obnovení sítě (FR-39)</p>
+            <p>Skeny uložené bez připojení se doposílají po obnovení sítě</p>
           </div>
         </div>
         <div class="row">
@@ -772,7 +1581,8 @@
         <p id="offlineQueueEmpty" class="muted small">Fronta je prázdná – vše je odesláno.</p>
       </div>
 
-      <div class="card">
+      <!-- Dle zadání (upravaFaziCline.md) skryto. -->
+      <div class="card hidden">
         <div class="card-head">
           <span class="step">3</span>
           <div>
@@ -806,12 +1616,13 @@
         </div>
       </div>
 
-      <div class="card">
+      <!-- Dle zadání (upravaFaziCline.md) skryto. -->
+      <div class="card hidden">
         <div class="card-head">
           <span class="step">4</span>
           <div>
             <h2>Historie skenů</h2>
-            <p>Posledních 20 skenů; poslední lze vrátit (FR-37)</p>
+            <p>Posledních 20 skenů; poslední lze vrátit</p>
           </div>
         </div>
         <div class="row">
@@ -830,8 +1641,8 @@
         <div class="card-head">
           <span class="step">5</span>
           <div>
-            <h2>Odeslání ke schválení a protokol</h2>
-            <p>Kontrola, že nic nezůstalo nevyhodnoceno, a protokol o inventuře v PDF (FR-42, FR-47)</p>
+            <h2>Odeslání ke schválení</h2>
+            <p>Kontrola, že nic nezůstalo nevyhodnoceno, a protokol o inventuře v PDF</p>
           </div>
         </div>
         <div class="row">
@@ -841,6 +1652,82 @@
         </div>
         <p id="submitCheckInfo" class="muted small">Zkontrolujte inventuru před odesláním účetní.</p>
         <p id="protocolInfo" class="muted small"></p>
+      </div>
+    </section>
+
+    <!-- ============ ZÁLOŽKA SCHVÁLENÍ (výpis, schválení a export) ============ -->
+    <section id="tab-inventarizace" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2>Výpis inventur</h2>
+            <p>Všechny inventury – schválené i neschválené; filtrujte, hledejte a otevřete
+               inventuru ke kontrole a schválení</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span class="field-label">Hledat (název)</span>
+            <input id="invzSearch" placeholder="např. Inventura 2026" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Stav</span>
+            <select id="invzStatus">
+              <option value="">vše</option>
+              <option value="draft">připravuje se</option>
+              <option value="qr_generated">kódy vytvořeny</option>
+              <option value="grouped">rozděleno do skupin</option>
+              <option value="in_progress">QR validace</option>
+              <option value="submitted">ke schválení</option>
+              <option value="approved">schváleno</option>
+              <option value="rejected">vráceno</option>
+              <option value="archived">archiv</option>
+            </select>
+          </label>
+          <button id="btnInvzReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <div class="table-wrap">
+          <table id="invzTable">
+            <thead>
+              <tr><th>Inventura</th><th>Stav</th><th>Vytvořeno</th><th>Entita</th><th>Akce</th></tr>
+            </thead>
+            <tbody id="invzBody"></tbody>
+          </table>
+        </div>
+        <p id="invzEmpty" class="muted small hidden">Zatím žádné inventury.</p>
+      </div>
+
+      <div class="card" id="invzDetailCard">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2>Editace inventury</h2>
+            <p id="invzDetailMeta">Vyberte inventuru v přehledu výše.</p>
+          </div>
+        </div>
+
+        <div id="invzDetailBody" class="hidden">
+          <div class="table-wrap">
+            <table id="invzItemsTable">
+              <thead>
+                <tr>
+                  <th>Kód</th><th>Název</th><th>Umístění</th><th>Poznámka</th>
+                  <th>Cizí</th><th>Zapůjč.</th><th>Stav</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="invzItemsBody"></tbody>
+            </table>
+          </div>
+          <p class="small muted">Zobrazeno je nejvýš 300 kusů. Úpravy ukládejte tlačítkem v řádku.</p>
+        </div>
+
+        <div class="row">
+          <button id="btnInvzApprove" class="btn primary" type="button">Schválit inventuru</button>
+          <button id="btnInvzExportCsv" class="btn ghost" type="button">Export CSV</button>
+          <button id="btnInvzExportXlsx" class="btn ghost" type="button">Export Excel (.xlsx)</button>
+        </div>
+        <p id="invzInfo" class="muted small">—</p>
       </div>
     </section>
 
@@ -867,7 +1754,7 @@
           <span class="step">2</span>
           <div>
             <h2>Nedokončené inventury</h2>
-            <p>Stav, průběh a stáří – blížící se termíny (FR-51)</p>
+            <p>Stav, průběh a stáří – blížící se termíny</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -941,7 +1828,7 @@
         <p class="muted small">
           Oznámení „odesláno ke schválení“, „schváleno“ a „vráceno k doplnění“ se
           řadí do outboxu na serveru; odesílá je Edge Function přes nakonfigurované
-          SMTP (FR-52). Když SMTP chybí, zůstane zpráva v přehledu jako přeskočená.
+          SMTP. Když SMTP chybí, zůstane zpráva v přehledu jako přeskočená.
         </p>
         <div class="row">
           <button id="btnNotifySend" class="btn primary hidden" type="button">Odeslat čekající</button>
@@ -968,7 +1855,7 @@
           </div>
         </div>
         <p class="muted small">
-          Veřejné API umí číst inventury a majetek (FR-53). Klíč se zobrazí
+          Veřejné API umí číst inventury a majetek. Klíč se zobrazí
           <strong>jen jednou</strong> – v databázi je uložen pouze jeho hash.
           Limit požadavků chrání data i provoz (11.9).
         </p>
@@ -1031,10 +1918,49 @@
           </div>
         </div>
         <p class="muted small">
-          Souhrnné počty bez přístupu k obsahu firem (FR-64, FR-69). Data firmy
-          (majetek, skeny, audit) se zobrazují jen v otevřené podpůrné relaci (FR-67).
+          Souhrnné počty bez přístupu k obsahu firem. Data firmy
+          (majetek, skeny, audit) se zobrazují jen v otevřené podpůrné relaci.
         </p>
       </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="step">📨</span>
+          <div>
+            <h2>Poptávky z webu</h2>
+            <p id="leadsInfo">—</p>
+          </div>
+        </div>
+        <p class="muted small">
+          Zprávy z úvodní stránky (rychlá poptávka, registrace s tarifem, kontaktní formulář).
+          U poptávky s tarifem stačí firmu založit a tarif přiřadit v detailu firmy.
+        </p>
+        <div class="row">
+          <label class="field">
+            <span class="field-label">Stav</span>
+            <select id="leadsStatusFilter">
+              <option value="">vše</option>
+              <option value="new">nové</option>
+              <option value="contacted">kontaktováno</option>
+              <option value="converted">převedeno</option>
+              <option value="archived">archiv</option>
+            </select>
+          </label>
+          <button id="btnLeadsReload" class="btn ghost" type="button">Obnovit</button>
+        </div>
+        <div class="table-wrap">
+          <table id="leadsTable">
+            <thead>
+              <tr>
+                <th>Datum</th><th>Typ</th><th>Kontakt</th><th>Tarif</th><th>Zpráva</th><th>Stav</th><th>Akce</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="leadsEmpty" class="muted small hidden">Zatím žádné poptávky.</p>
+      </div>
+
+
 
       <div class="card">
         <div class="card-head">
@@ -1072,7 +1998,7 @@
           <table id="platformTable">
             <thead>
               <tr>
-                <th>Firma</th><th>Typ / IČO</th><th>Tarif</th><th>Objem</th><th>Stav</th><th>Akce</th>
+                <th>Firma</th><th>Typ / IČO</th><th>Tarif</th><th>Objem</th><th>Registrováno</th><th>Stav</th><th>Akce</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -1150,7 +2076,7 @@
           <button id="btnCompanyDetailClose" class="btn ghost" type="button">Zavřít detail</button>
         </div>
 
-        <h3 class="subhead">Tarif a limity (FR-61, FR-65)</h3>
+        <h3 class="subhead">Tarif a limity</h3>
         <p id="companyPlanInfo" class="muted small">—</p>
         <div class="row">
           <label class="field grow">
@@ -1167,7 +2093,7 @@
           <button id="btnCompanyPlanSave" class="btn primary" type="button">Změnit tarif</button>
         </div>
 
-        <h3 class="subhead">Uživatelé firmy (FR-66)</h3>
+        <h3 class="subhead">Uživatelé firmy</h3>
         <p id="companyUsersInfo" class="muted small">—</p>
         <div class="table-wrap">
           <table id="companyUsersTable">
@@ -1179,7 +2105,7 @@
         </div>
         <p id="companyUsersEmpty" class="muted small hidden">Firma nemá žádné uživatele.</p>
 
-        <h3 class="subhead">Inventury firmy (FR-65)</h3>
+        <h3 class="subhead">Inventury firmy</h3>
         <div class="table-wrap">
           <table id="companyInventoriesTable">
             <thead><tr><th>Inventura</th><th>Stav</th><th>Kusů</th><th>Dokončeno</th></tr></thead>
@@ -1188,7 +2114,7 @@
         </div>
         <p id="companyInventoriesEmpty" class="muted small hidden">Firma nemá žádné inventury.</p>
 
-        <h3 class="subhead">Podpůrný vstup do dat (FR-67)</h3>
+        <h3 class="subhead">Podpůrný vstup do dat</h3>
         <p id="companySupportInfo" class="muted small">—</p>
         <p id="companyDataOpen" class="banner ok small hidden">
           Podpůrná relace je otevřená – přístup do dat firmy je zaznamenán v audit_log a vidí ho zákazník.
@@ -1257,7 +2183,7 @@
           <span class="step">5</span>
           <div>
             <h2 id="planEditorTitle">Nový tarif</h2>
-            <p>Změna ceníku je konfigurace, nikoli nasazení (kapitola 11.11); každou změnu verzuje historie (FR-63)</p>
+            <p>Změna ceníku je konfigurace, nikoli nasazení (kapitola 11.11); každou změnu verzuje historie</p>
           </div>
         </div>
         <div class="row">
@@ -1300,7 +2226,7 @@
           </label>
         </div>
 
-        <h3 class="subhead">Limity (FR-59) – prázdné pole znamená bez omezení</h3>
+        <h3 class="subhead">Limity – prázdné pole znamená bez omezení</h3>
         <div class="row">
           <label class="field">
             <span class="field-label">Kusů majetku</span>
@@ -1328,7 +2254,7 @@
           </label>
         </div>
 
-        <h3 class="subhead">Funkce tarifu (FR-60)</h3>
+        <h3 class="subhead">Funkce tarifu</h3>
         <div class="row">
           <label class="field radio"><input id="feature_workflow" type="checkbox" /><span>Workflow</span></label>
           <label class="field radio"><input id="feature_protocol" type="checkbox" /><span>Protokol</span></label>
@@ -1542,7 +2468,7 @@
         <p class="small muted">
           Zaměstnanci se přihlásí svým firemním účtem u poskytovatele identity
           (Entra ID, Google Workspace, Okta…) a do aplikace se dostanou bez
-          samostatného hesla (FR-10). V tarifu Velká organizace.
+          samostatného hesla. V tarifu Velká organizace.
         </p>
 
         <p id="ssoEngineNote" class="small muted hidden"></p>
@@ -1613,7 +2539,7 @@
 
         <p class="small muted">
           Přechod mezi B2C a B2B je bez ztráty dat – kusy, inventury, skeny i historie
-          zůstávají, mění se firemní údaje a tarif (FR-76).
+          zůstávají, mění se firemní údaje a tarif.
         </p>
 
         <div id="accountTypeB2c" class="hidden">
@@ -1644,7 +2570,7 @@
           <div class="row">
             <label class="checkbox">
               <input id="switchException" type="checkbox" />
-              <span>Nemám firemní doménu – žádám o výjimku (schválí superadmin, FR-06)</span>
+              <span>Nemám firemní doménu – žádám o výjimku (schválí superadmin)</span>
             </label>
             <button id="switchToB2b" class="btn primary" type="button">Přejít na B2B</button>
           </div>
@@ -1668,7 +2594,7 @@
           <span class="step">0b</span>
           <div>
             <h2>Záloha a obnova</h2>
-            <p>Všechna data firmy v jednom souboru – obnovit je můžete kdykoliv (FR-49)</p>
+            <p>Všechna data firmy v jednom souboru – obnovit je můžete kdykoliv</p>
           </div>
         </div>
 
@@ -1715,7 +2641,7 @@
           <span class="step">0c</span>
           <div>
             <h2>Zabezpečení – dvoufázové ověření</h2>
-            <p>Kód z ověřovací aplikace chrání správu firmy a data (FR-09)</p>
+            <p>Kód z ověřovací aplikace chrání správu firmy a data</p>
           </div>
         </div>
 
@@ -1781,7 +2707,7 @@
           <span class="step">2</span>
           <div>
             <h2>Pozvat člena týmu</h2>
-            <p>Pozvánka odejde e-mailem; u B2B jen na firemní doménu (FR-05, FR-06)</p>
+            <p>Pozvánka odejde e-mailem; u B2B jen na firemní doménu</p>
           </div>
         </div>
         <div class="row">
@@ -1821,7 +2747,7 @@
           <span class="step">1</span>
           <div>
             <h2>Klienti (partner režim)</h2>
-            <p>Správa více firem klientů z jednoho účtu – stav, objem a co potřebuje pozornost (FR-56)</p>
+            <p>Správa více firem klientů z jednoho účtu – stav, objem a co potřebuje pozornost</p>
           </div>
         </div>
 
@@ -1960,6 +2886,457 @@
 
     </section>
 
+    <!-- Správa majetku (krok 6.1): kmenová karta majetku – základ pro zápůjčky a revize. -->
+    <section id="tab-majetek" class="panel">
+      <div id="assetsUpsell" class="card banner-info hidden">
+        <div class="card-head">
+          <span class="step">📦</span>
+          <div>
+            <h2>Evidence majetku, zápůjčky a revize</h2>
+            <p>Mějte přehled o majetku celý rok: kdo má jaký notebook, kdy vrátí nářadí a kdy
+              čeká revize. Funkce je součástí tarifu <b>Malá organizace</b> a vyšších.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="assetsMain" class="hidden">
+        <div class="row" role="group" aria-label="Správa majetku">
+          <button class="btn primary" type="button" data-assets-view="karty" aria-pressed="true">Majetek</button>
+          <button class="btn ghost" type="button" data-assets-view="terminy" aria-pressed="false">Termíny<span id="dueUrgentCount"></span></button>
+          <button class="btn ghost" type="button" data-assets-view="zapujcky" aria-pressed="false">Zápůjčky<span id="loansOverdueCount"></span></button>
+          <button class="btn ghost" type="button" data-assets-view="osoby" aria-pressed="false">Osoby</button>
+        </div>
+
+        <div id="duePlanForm" class="card hidden">
+          <div class="card-head">
+            <span class="step">📅</span>
+            <div>
+              <h2 id="duePlanTitle">Nová revize</h2>
+              <p id="duePlanMeta">—</p>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Druh</span><select id="dueType"></select></label>
+            <label class="field grow"><span class="field-label">Název *</span><input id="dueTitle" autocomplete="off" /></label>
+          </div>
+          <div class="row">
+            <label class="field"><span class="field-label">Příští termín *</span><input id="dueNext" type="date" /></label>
+            <label class="field"><span class="field-label">Opakovat po měsících</span><input id="dueInterval" type="number" min="1" max="240" placeholder="jednorázově" /></label>
+            <label class="field"><span class="field-label">Upozornit předem (dní)</span><input id="dueRemind" type="number" min="0" max="365" /></label>
+          </div>
+          <p class="muted small">Předvyplněný interval je jen návrh. Ověřte ho podle předpisů platných pro váš provoz.</p>
+          <div class="row">
+            <label id="dueEntityWrap" class="field grow"><span class="field-label">Entita</span><select id="dueEntity"></select></label>
+            <label class="field grow"><span class="field-label">Odpovídá</span><select id="dueResponsible"></select></label>
+            <label class="field grow"><span class="field-label">Poznámka</span><input id="dueNote" autocomplete="off" /></label>
+          </div>
+          <div class="row">
+            <label id="dueActiveWrap" class="field checkbox"><input type="checkbox" id="dueActive" checked /> Hlídat termín</label>
+          </div>
+          <div class="row">
+            <button id="btnDuePlanSave" class="btn primary" type="button">Uložit termín</button>
+            <button class="btn ghost" type="button" data-due-close>Zrušit</button>
+          </div>
+        </div>
+
+        <div id="dueRecordForm" class="card hidden">
+          <div class="card-head">
+            <span class="step">✅</span>
+            <div>
+              <h2 id="dueRecordTitle">Zapsat provedení</h2>
+              <p id="dueRecordMeta">—</p>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field"><span class="field-label">Provedeno *</span><input id="dueDone" type="date" /></label>
+            <label class="field">
+              <span class="field-label">Výsledek</span>
+              <select id="dueResult">
+                <option value="ok">vyhovělo</option>
+                <option value="defects">vyhovělo se závadami</option>
+                <option value="failed">nevyhovělo</option>
+              </select>
+            </label>
+            <label class="field grow"><span class="field-label">Provedl (technik, firma)</span><input id="duePerformedBy" autocomplete="off" /></label>
+          </div>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Poznámka</span><input id="dueRecordNote" autocomplete="off" /></label>
+            <label class="field"><span class="field-label">Jiný příští termín (nepovinné)</span><input id="dueOverride" type="date" /></label>
+          </div>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Zpráva nebo foto (PDF, obrázek, do 5 MB)</span><input id="dueFile" type="file" accept="application/pdf,image/*" /></label>
+          </div>
+          <p id="dueNextHint" class="muted small"></p>
+          <div class="row">
+            <button id="btnDueRecordSave" class="btn primary" type="button">Zapsat provedení</button>
+            <button class="btn ghost" type="button" data-due-close>Zrušit</button>
+          </div>
+        </div>
+
+        <div id="dueDetail" class="card hidden">
+          <div class="card-head">
+            <span class="step">📅</span>
+            <div>
+              <h2 id="dueDetailTitle">—</h2>
+              <p id="dueDetailMeta">—</p>
+            </div>
+          </div>
+          <dl id="dueDetailFields" class="asset-fields"></dl>
+          <h3 class="subhead">Historie provedení</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Provedeno</th><th>Výsledek</th><th>Provedl</th><th>Soubory</th></tr></thead>
+              <tbody id="dueHistory"></tbody>
+            </table>
+          </div>
+          <p id="dueHistoryEmpty" class="muted small hidden">Zatím bez záznamu.</p>
+          <input id="dueAttachInput" type="file" class="hidden" accept="application/pdf,image/*" />
+          <div class="row">
+            <button id="btnDueRecord" class="btn primary" type="button">Zapsat provedení</button>
+            <button id="btnDueEdit" class="btn ghost" type="button">Upravit termín</button>
+            <button class="btn ghost" type="button" data-due-close>Zavřít</button>
+          </div>
+        </div>
+
+        <div id="dueTypeForm" class="card hidden">
+          <h2>Vlastní druh revize nebo povinnosti</h2>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Název *</span><input id="typeName" autocomplete="off" /></label>
+            <label class="field">
+              <span class="field-label">Týká se</span>
+              <select id="typeScope"><option value="asset">majetku</option><option value="company">firmy</option></select>
+            </label>
+            <label class="field"><span class="field-label">Opakovat po měsících</span><input id="typeInterval" type="number" min="1" max="240" /></label>
+            <label class="field"><span class="field-label">Upozornit předem (dní)</span><input id="typeRemind" type="number" min="0" max="365" /></label>
+          </div>
+          <div class="row">
+            <button id="btnTypeSave" class="btn primary" type="button">Uložit druh</button>
+            <button class="btn ghost" type="button" data-due-close>Zrušit</button>
+          </div>
+        </div>
+
+        <div id="assetsView-terminy" class="assets-view hidden">
+          <div class="card">
+            <div class="card-head">
+              <span class="step">📅</span>
+              <div>
+                <h2>Termíny</h2>
+                <p id="dueInfo">—</p>
+              </div>
+            </div>
+            <div class="row">
+              <button id="btnObligationNew" class="btn primary hidden" type="button">+ Povinnost firmy</button>
+              <button id="btnTypeNew" class="btn ghost hidden" type="button">+ Vlastní druh</button>
+              <button id="btnDueExport" class="btn ghost" type="button">Export CSV</button>
+            </div>
+            <div class="row">
+              <label class="field">
+                <span class="field-label">Stav</span>
+                <select id="dueFilterState">
+                  <option value="">— všechny aktivní —</option>
+                  <option value="overdue">Po termínu</option>
+                  <option value="critical">Kritické (do 7 dní)</option>
+                  <option value="soon">Blíží se</option>
+                  <option value="ok">OK</option>
+                  <option value="inactive">Ukončené</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Typ</span>
+                <select id="dueFilterKind">
+                  <option value="">— vše —</option>
+                  <option value="inspection">Revize majetku</option>
+                  <option value="obligation">Povinnosti firmy</option>
+                  <option value="loan">Zápůjčky po termínu</option>
+                </select>
+              </label>
+              <label class="field"><span class="field-label">Entita</span><select id="dueFilterEntity"></select></label>
+            </div>
+            <div class="table-wrap">
+              <table id="dueTable">
+                <thead><tr><th>Stav</th><th>Povinnost</th><th>Termín</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="dueEmpty" class="muted small hidden">Žádné termíny. Revizi majetku přidáte na jeho kartě, povinnost firmy tlačítkem nahoře.</p>
+          </div>
+        </div>
+
+        <div id="assetsView-karty" class="assets-view">
+        <div class="card">
+          <div class="card-head">
+            <span class="step">1</span>
+            <div>
+              <h2>Najít majetek</h2>
+              <p>Naskenujte QR štítek nebo zadejte kód – stav inventury se tím nemění</p>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field grow">
+              <span class="field-label">Kód (ručně nebo HID čtečkou)</span>
+              <input id="assetLookupInput" placeholder="např. SK-0001" autocomplete="off" />
+            </label>
+            <button id="btnAssetLookup" class="btn" type="button">Najít</button>
+          </div>
+          <div class="row">
+            <button id="btnAssetCamera" class="btn primary" type="button">Skenovat kamerou</button>
+            <button id="btnAssetCameraStop" class="btn ghost" type="button" disabled>Zastavit kameru</button>
+          </div>
+          <div id="assetScanner" class="scanner hidden"></div>
+          <p id="assetLookupResult" class="muted small"></p>
+        </div>
+
+        <div id="assetDetail" class="card hidden">
+          <div class="card-head">
+            <span class="step">🔎</span>
+            <div>
+              <h2 id="assetDetailTitle">Karta majetku</h2>
+              <p id="assetDetailMeta">—</p>
+            </div>
+          </div>
+          <dl id="assetDetailFields" class="asset-fields"></dl>
+          <h3 class="subhead">Zápůjčka</h3>
+          <p id="assetLoanInfo">—</p>
+          <div class="row">
+            <button id="btnLoanIssue" class="btn primary hidden" type="button">Vydat</button>
+            <button id="btnLoanReturn" class="btn primary hidden" type="button">Vrátit</button>
+          </div>
+          <div id="assetLoanTable" class="table-wrap hidden">
+            <table>
+              <thead><tr><th>Osoba</th><th>Vydáno</th><th>Vráceno</th><th></th></tr></thead>
+              <tbody id="assetLoanHistory"></tbody>
+            </table>
+          </div>
+          <h3 class="subhead">Revize a termíny</h3>
+          <p id="assetDueEmpty" class="muted small">Žádná revize není nastavená.</p>
+          <div id="assetDueTable" class="table-wrap hidden">
+            <table>
+              <thead><tr><th>Stav</th><th>Revize</th><th>Termín</th><th></th></tr></thead>
+              <tbody id="assetDueRows"></tbody>
+            </table>
+          </div>
+          <div class="row">
+            <button id="btnInspectionNew" class="btn ghost hidden" type="button">+ Přidat revizi</button>
+          </div>
+          <h3 class="subhead">Fotky</h3>
+          <p id="assetPhotosEmpty" class="muted small hidden">Zatím žádná fotka.</p>
+          <div id="assetPhotos" class="foto-list"></div>
+          <div id="assetPhotoAdd" class="row hidden">
+            <label class="field grow"><span class="field-label">Přidat fotku (z mobilu i počítače)</span><input id="assetPhotoFile" type="file" accept="image/*" /></label>
+          </div>
+          <h3 class="subhead">Historie v inventurách</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Inventura</th><th>Výsledek</th></tr></thead>
+              <tbody id="assetDetailInventories"></tbody>
+            </table>
+          </div>
+          <p id="assetDetailInvEmpty" class="muted small hidden">Karta zatím nebyla v žádné inventuře.</p>
+          <div class="row">
+            <button id="btnAssetEdit" class="btn ghost hidden" type="button">Upravit kartu</button>
+            <button id="btnAssetLabel" class="btn ghost hidden" type="button">Vytisknout štítek</button>
+          </div>
+        </div>
+
+        <div id="loanForm" class="card hidden">
+          <div class="card-head">
+            <span class="step">✍️</span>
+            <div>
+              <h2 id="loanFormTitle">Vydat majetek</h2>
+              <p id="loanFormMeta">—</p>
+            </div>
+          </div>
+          <div id="loanIssueFields" class="row">
+            <label class="field grow"><span class="field-label">Osoba *</span><select id="loanHolder"></select></label>
+            <label class="field"><span class="field-label">Vrátit do (nepovinné)</span><input id="loanDue" type="date" /></label>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span class="field-label" id="loanConditionLabel">Stav při výdeji</span>
+              <select id="loanCondition">
+                <option value="1">dobrý</option>
+                <option value="2">poškozený</option>
+                <option value="3">nefunkční</option>
+              </select>
+            </label>
+            <label class="field grow"><span class="field-label">Poznámka</span><input id="loanNote" placeholder="např. včetně nabíječky" autocomplete="off" /></label>
+          </div>
+          <p class="field-label">Podpis (prstem nebo myší)</p>
+          <canvas id="loanSignature" class="signature" width="600" height="200" aria-label="Plocha pro podpis"></canvas>
+          <div class="row">
+            <button id="btnLoanSave" class="btn primary" type="button">Vydat majetek</button>
+            <button id="btnLoanSignClear" class="btn ghost" type="button">Smazat podpis</button>
+            <button id="btnLoanCancel" class="btn ghost" type="button">Zrušit</button>
+          </div>
+        </div>
+
+        <div id="assetForm" class="card hidden">
+          <div class="card-head">
+            <span class="step">✏️</span>
+            <div>
+              <h2 id="assetFormTitle">Nová karta majetku</h2>
+              <p>Název je povinný, ostatní údaje lze doplnit později</p>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Název *</span><input id="assetName" autocomplete="off" /></label>
+            <label class="field"><span class="field-label">Kód štítku</span><input id="assetCode" autocomplete="off" /></label>
+          </div>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Entita</span><select id="assetEntity"></select></label>
+            <label class="field grow"><span class="field-label">Umístění</span><input id="assetLocation" autocomplete="off" /></label>
+          </div>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Kategorie</span><input id="assetCategory" placeholder="např. IT, nářadí, vozidla" autocomplete="off" /></label>
+            <label class="field grow"><span class="field-label">Sériové číslo</span><input id="assetSerial" autocomplete="off" /></label>
+          </div>
+          <div class="row">
+            <label class="field"><span class="field-label">Hodnota (Kč)</span><input id="assetValue" inputmode="decimal" autocomplete="off" /></label>
+            <label class="field"><span class="field-label">RFID tag</span><input id="assetRfid" autocomplete="off" /></label>
+            <label class="field">
+              <span class="field-label">Stav</span>
+              <select id="assetStatus">
+                <option value="active">v používání</option>
+                <option value="in_service">v opravě</option>
+                <option value="retired">vyřazeno</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label class="field grow"><span class="field-label">Poznámka</span><input id="assetNote" autocomplete="off" /></label>
+            <label class="field checkbox"><input type="checkbox" id="assetLoanable" checked /> Lze půjčovat</label>
+          </div>
+          <div class="row">
+            <button id="btnAssetSave" class="btn primary" type="button">Uložit kartu</button>
+            <button id="btnAssetCancel" class="btn ghost" type="button">Zrušit</button>
+          </div>
+        </div>
+
+        <div id="assetsImportCard" class="card hidden">
+          <div class="card-head">
+            <span class="step">2</span>
+            <div>
+              <h2>Převzít z inventury</h2>
+              <p>Kusy inventury dostanou kartu majetku se stejným kódem – štítky zůstávají platné</p>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field grow">
+              <span class="field-label">Inventura</span>
+              <select id="assetsImportSelect"></select>
+            </label>
+            <button id="btnAssetsImport" class="btn primary" type="button">Převzít do evidence</button>
+          </div>
+          <p id="assetsImportResult" class="muted small"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="step">3</span>
+            <div>
+              <h2>Evidence majetku</h2>
+              <p id="assetsInfo">—</p>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field grow">
+              <span class="field-label">Hledat</span>
+              <input id="assetsSearch" placeholder="název, kód, sériové číslo, umístění" autocomplete="off" />
+            </label>
+            <label class="field"><span class="field-label">Entita</span><select id="assetsFilterEntity"></select></label>
+            <label class="field">
+              <span class="field-label">Stav</span>
+              <select id="assetsFilterStatus">
+                <option value="">— všechny —</option>
+                <option value="active">v používání</option>
+                <option value="in_service">v opravě</option>
+                <option value="retired">vyřazeno</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button id="btnAssetNew" class="btn primary hidden" type="button">+ Nová karta</button>
+            <button id="btnAssetsLabels" class="btn ghost hidden" type="button">Vytisknout štítky</button>
+            <button id="btnAssetsReload" class="btn ghost" type="button">Obnovit</button>
+          </div>
+          <div class="table-wrap">
+            <table id="assetsTable">
+              <thead>
+                <tr><th>Kód</th><th>Název</th><th>Entita</th><th>Umístění</th><th>Stav</th><th></th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="assetsEmpty" class="muted small hidden">Evidence je prázdná. Převezměte majetek z inventury nebo založte kartu.</p>
+        </div>
+        </div>
+
+        <div id="assetsView-zapujcky" class="assets-view hidden">
+          <div class="card">
+            <div class="card-head">
+              <span class="step">🤝</span>
+              <div>
+                <h2>Zápůjčky</h2>
+                <p id="loansInfo">—</p>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn primary" type="button" data-loan-scope="active">Půjčené</button>
+              <button class="btn ghost" type="button" data-loan-scope="overdue">Po termínu</button>
+              <button class="btn ghost" type="button" data-loan-scope="history">Vrácené</button>
+            </div>
+            <div class="table-wrap">
+              <table id="loansTable">
+                <thead><tr><th>Majetek</th><th>Osoba</th><th>Vydáno</th><th>Stav</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="loansEmpty" class="muted small hidden">Nic tu není. Majetek vydáte z jeho karty v části Majetek.</p>
+          </div>
+        </div>
+
+        <div id="assetsView-osoby" class="assets-view hidden">
+          <div id="holderForm" class="card hidden">
+            <h2 id="holderFormTitle">Nová osoba</h2>
+            <div class="row">
+              <label class="field grow"><span class="field-label">Jméno *</span><input id="holderName" autocomplete="off" /></label>
+              <label class="field"><span class="field-label">Osobní číslo</span><input id="holderNo" autocomplete="off" /></label>
+            </div>
+            <div class="row">
+              <label class="field grow"><span class="field-label">E-mail</span><input id="holderEmail" type="email" autocomplete="off" /></label>
+              <label class="field grow"><span class="field-label">Telefon</span><input id="holderPhone" type="tel" autocomplete="off" /></label>
+            </div>
+            <div class="row">
+              <label id="holderActiveWrap" class="field checkbox"><input type="checkbox" id="holderActive" checked /> Aktivní (lze jí půjčovat)</label>
+            </div>
+            <div class="row">
+              <button id="btnHolderSave" class="btn primary" type="button">Uložit osobu</button>
+              <button id="btnHolderCancel" class="btn ghost" type="button">Zrušit</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span class="step">👤</span>
+              <div>
+                <h2>Osoby</h2>
+                <p>Kdo si půjčuje majetek. Osoba nepotřebuje účet v aplikaci.</p>
+              </div>
+            </div>
+            <div class="row">
+              <button id="btnHolderNew" class="btn primary hidden" type="button">+ Nová osoba</button>
+            </div>
+            <div class="table-wrap">
+              <table id="holdersTable">
+                <thead><tr><th>Jméno</th><th>Kontakt</th><th>Má u sebe</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="holdersEmpty" class="muted small hidden">Zatím žádná osoba.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-archiv" class="panel">
       <div class="card">
         <div class="card-head">
@@ -1994,7 +3371,7 @@
         <p id="reviewDetailSummary" class="muted small">—</p>
         <p id="reviewWarning" class="banner warn small"></p>
 
-        <h3 class="subhead">Rozdíly proti evidenci (FR-43)</h3>
+        <h3 class="subhead">Rozdíly proti evidenci</h3>
         <div id="reviewDiffWrap" class="table-wrap hidden">
           <table id="reviewDiffTable">
             <thead>
@@ -2011,7 +3388,7 @@
           <button id="btnReject" class="btn ghost" type="button">Vrátit k doplnění</button>
         </div>
         <p class="muted small">
-          Schválením se data uzamknou (FR-45) a inventura se zařadí do archivu (FR-46).
+          Schválením se data uzamknou a inventura se zařadí do archivu.
         </p>
       </div>
 
@@ -2101,9 +3478,9 @@
           <button id="btnExportsReload" class="btn ghost" type="button">Obnovit přehled</button>
         </div>
         <p id="exportInfo" class="muted small">Export obsahuje katalogová data i výsledek inventury
-          včetně způsobu ověření (FR-48).</p>
+          včetně způsobu ověření.</p>
 
-        <h3 class="subhead">Export pro účetní systém (FR-54)</h3>
+        <h3 class="subhead">Export pro účetní systém</h3>
         <div class="row">
           <label class="field grow">
             <span class="field-label">Systém</span>
@@ -2142,6 +3519,12 @@
 
   <footer class="foot">
     <span id="footMeta">—</span>
+    <span class="foot-links">
+      <a href="legal/obchodni-podminky.html" data-legal="obchodni-podminky">Obchodní podmínky</a>
+      <a href="legal/ochrana-osobnich-udaju.html" data-legal="ochrana-osobnich-udaju">Ochrana osobních údajů</a>
+      <a href="legal/cookies.html" data-legal="cookies">Cookies</a>
+      <button type="button" class="link" data-cookie-consent="settings">Nastavení cookies</button>
+    </span>
   </footer>
 </div>
 
@@ -2152,7 +3535,7 @@
   <form id="regForm" class="reg-form">
     <h2 id="regTitle">Registrace</h2>
     <p id="regSubtitle" class="muted small">
-      Účet je platný až po potvrzení e-mailem (FR-03). B2B firma potřebuje IČO, B2C stačí e-mail.
+      Účet je platný až po potvrzení e-mailem. B2B firma potřebuje IČO, B2C stačí e-mail.
     </p>
 
     <div id="regTypeRow" class="row">
@@ -2213,7 +3596,7 @@
       <p id="regDomainInfo" class="muted small">—</p>
       <label class="field checkbox">
         <input id="regException" type="checkbox" />
-        <span>Žádám o výjimku pro B2B bez firemní e-mailové domény (schválí superadmin, FR-06)</span>
+        <span>Žádám o výjimku pro B2B bez firemní e-mailové domény (schválí superadmin)</span>
       </label>
     </div>
 
@@ -2251,6 +3634,7 @@
 
     <p id="regError" class="login-error hidden"></p>
     <p id="regNotice" class="login-note hidden"></p>
+    <div id="captchaRegister" class="captcha hidden"></div>
 
     <div class="row right">
       <button id="btnRegCancel" class="btn" type="button">Zavřít</button>
@@ -2297,6 +3681,33 @@
     <p id="resetError" class="login-error hidden"></p>
     <div class="row right">
       <button id="btnResetSubmit" class="btn primary" type="submit">Uložit heslo</button>
+    </div>
+  </form>
+</dialog>
+<!-- ================= RESET HESLA (zadání e-mailu) ================= -->
+<dialog id="forgotDialog" class="dialog">
+  <form id="forgotForm">
+    <h2>Reset hesla</h2>
+    <p class="muted small">Zadejte e-mail, na který pošleme odkaz pro nastavení nového hesla.</p>
+    <label class="field">
+      <span class="field-label">E-mail</span>
+      <input id="forgotEmail" type="email" autocomplete="email" />
+    </label>
+    <p id="forgotError" class="login-error hidden"></p>
+    <div id="captchaForgot" class="captcha hidden"></div>
+    <div class="row right">
+      <button id="btnForgotCancel" class="btn" type="button">Zavřít</button>
+      <button id="btnForgotSubmit" class="btn primary" type="submit">Reset hesla</button>
+    </div>
+  </form>
+</dialog>
+<!-- ================= INFO HLÁŠENÍ (jedno tlačítko) ================= -->
+<dialog id="infoDialog" class="dialog">
+  <form method="dialog">
+    <h2 id="infoTitle">Informace</h2>
+    <p id="infoText" class="muted"></p>
+    <div class="row right">
+      <button id="infoOk" class="btn primary" value="ok" type="submit">Rozumím</button>
     </div>
   </form>
 </dialog>
